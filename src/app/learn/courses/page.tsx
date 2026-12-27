@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Mascot } from "@/components/brand";
-import { courseTint, KidError, KidLoading } from "@/components/learner/kid-ui";
-import { useService } from "@/lib/hooks";
-import { getMyCourses } from "@/lib/services/library";
+import { courseTintFor, KidError, KidLoading } from "@/components/learner/kid-ui";
+import { learnerCoursesService } from "@/services/learner/courses/courses.service";
+import { useApiData } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 const SHAPES = [
@@ -15,9 +15,10 @@ const SHAPES = [
 ];
 
 export default function MyCoursesPage() {
-  const { data, error, loading, reload } = useService(() => getMyCourses());
+  const { data: home, error, loading, reload } = useApiData(learnerCoursesService.home);
   if (loading) return <KidLoading />;
-  if (error || !data) return <KidError error={error ?? new Error("Not found")} onRetry={reload} />;
+  if (error || !home) return <KidError error={error ?? new Error("Not found")} onRetry={reload} />;
+  const data = home.courses;
 
   return (
     <div>
@@ -26,16 +27,16 @@ export default function MyCoursesPage() {
       {data.length === 0 ? (
         <div className="mt-12 flex flex-col items-center text-center">
           <Mascot mood="think" className="w-36" />
-          <p className="mt-4 max-w-md text-xl text-slate">No courses here yet. Ask your grown-up to choose a course for you.</p>
+          <p className="mt-4 max-w-md text-xl text-slate">No courses here yet. Ask your grown-up to check back soon.</p>
         </div>
       ) : (
         <ul className="mt-10 flex flex-col gap-6 md:gap-0">
           {data.map((c, i) => {
-            const tint = courseTint[c.course.colour] ?? courseTint.primary;
+            const tint = courseTintFor(c.colour, i);
             return (
-              <li key={c.course.id} className={cn("md:w-[78%]", i % 2 === 1 && "md:ml-auto", i > 0 && "md:-mt-4")}>
+              <li key={c.id} className={cn("md:w-[78%]", i % 2 === 1 && "md:ml-auto", i > 0 && "md:-mt-4")}>
                 <Link
-                  href={`/learn/courses/${c.course.id}`}
+                  href={`/learn/courses/${c.id}`}
                   className={cn(
                     "group relative flex min-h-36 items-center gap-6 overflow-hidden px-7 py-7 transition-transform hover:-translate-y-1",
                     tint.soft,
@@ -44,11 +45,13 @@ export default function MyCoursesPage() {
                   )}
                 >
                   <span className={cn("grid size-20 shrink-0 place-items-center rounded-full text-3xl font-bold text-white", tint.bg)} aria-hidden>
-                    {`Y${c.course.yearGroup}`}
+                    {`Y${c.yearGroup}`}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-2xl font-bold text-ink sm:text-3xl">{c.course.title}</span>
-                    <span className="mt-1 block text-lg text-slate">{c.course.description}</span>
+                    <span className="block text-2xl font-bold text-ink sm:text-3xl">{c.title}</span>
+                    <span className="mt-1 block text-lg text-slate">
+                      {c.completedCount} of {c.lessonCount} lessons done
+                    </span>
                     <span className="mt-3 flex items-center gap-3">
                       <span className="h-3 w-full max-w-xs overflow-hidden rounded-full bg-white">
                         <span className={cn("block h-full rounded-full", tint.bg)} style={{ width: `${c.pct}%` }} />

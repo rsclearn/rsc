@@ -1,6 +1,6 @@
 import "server-only";
 import type { Types } from "mongoose";
-import { PLACEHOLDER_VIDEO_URL, type CourseYearGroup, type Subject } from "@/config/curriculum";
+import { PLACEHOLDER_VIDEO_KEY, type CourseYearGroup, type Subject } from "@/config/curriculum";
 import { Course, type CourseRecord } from "@/server/models/course.model";
 import { Lesson, type LessonRecord } from "@/server/models/lesson.model";
 import { Strand, type StrandRecord } from "@/server/models/strand.model";
@@ -94,7 +94,7 @@ export function toLessonSummary(l: WithId<LessonRecord>): LessonSummaryDto {
     order: l.order,
     durationMin: l.durationMin,
     approved: l.approved,
-    hasOwnVideo: !!l.videoUrl && l.videoUrl !== PLACEHOLDER_VIDEO_URL,
+    hasOwnVideo: !!l.videoKey && l.videoKey !== PLACEHOLDER_VIDEO_KEY,
     videoCodes: l.videoCodes,
   };
 }
@@ -114,8 +114,8 @@ export function toLessonDto(l: WithId<LessonRecord>): LessonDto {
     durationMin: l.durationMin,
     delivery: l.delivery as LessonDto["delivery"],
     videoCodes: l.videoCodes,
-    videoUrl: l.videoUrl,
-    isPlaceholderVideo: !l.videoUrl || l.videoUrl === PLACEHOLDER_VIDEO_URL,
+    videoKey: l.videoKey,
+    isPlaceholderVideo: !l.videoKey || l.videoKey === PLACEHOLDER_VIDEO_KEY,
     script: l.script,
     workedExamples: l.workedExamples,
     guidedPractice: l.guidedPractice,

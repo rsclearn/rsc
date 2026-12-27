@@ -1,6 +1,6 @@
 import "server-only";
 import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
-import { LESSON_DELIVERY, MARKING_TYPES, PLACEHOLDER_VIDEO_URL } from "@/config/curriculum";
+import { LESSON_DELIVERY, MARKING_TYPES, PLACEHOLDER_VIDEO_KEY } from "@/config/curriculum";
 
 const checkQuestionSchema = new Schema(
   {
@@ -31,7 +31,8 @@ const lessonSchema = new Schema(
     /** Video: one shared placeholder until the lesson's own recording is uploaded. */
     delivery: { type: String, enum: LESSON_DELIVERY, default: "recorded_dedicated" },
     videoCodes: { type: [String], default: [] },
-    videoUrl: { type: String, default: PLACEHOLDER_VIDEO_URL },
+    /** Path of the video file inside the media folder (S3 key without the prefix = CloudFront path). */
+    videoKey: { type: String, default: PLACEHOLDER_VIDEO_KEY },
 
     /** Teaching material from the client's files. */
     script: { type: String, default: "" },

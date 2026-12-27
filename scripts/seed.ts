@@ -15,6 +15,7 @@ import { Child } from "@/server/models/child.model";
 import { Course } from "@/server/models/course.model";
 import { DataRequest } from "@/server/models/data-request.model";
 import { Lesson } from "@/server/models/lesson.model";
+import { LessonProgress } from "@/server/models/lesson-progress.model";
 import { LoginActivity } from "@/server/models/login-activity.model";
 import { Parent } from "@/server/models/parent.model";
 import { RateLimit } from "@/server/models/rate-limit.model";
@@ -136,7 +137,7 @@ async function seedFamilies() {
 async function main() {
   await connectDB();
   // Create the indexes the app relies on (unique emails, TTL expiry, ...).
-  for (const model of [Admin, Parent, Child, Session, LoginActivity, RateLimit, DataRequest, Course, Strand, Topic, Lesson]) await model.syncIndexes();
+  for (const model of [Admin, Parent, Child, Session, LoginActivity, RateLimit, DataRequest, Course, Strand, Topic, Lesson, LessonProgress]) await model.syncIndexes();
 
   await seedAdmin();
   if (process.argv.includes("--families")) await seedFamilies();
