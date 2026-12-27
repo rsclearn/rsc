@@ -10,6 +10,7 @@ import { Logo } from "@/components/brand";
 import { PinPad, ProfilePicker } from "@/components/learner/pin-login";
 import { ErrorState, PageSkeleton } from "@/components/ui";
 import { useFamilySession } from "@/lib/auth/hooks";
+import { useSessionStore } from "@/lib/auth/session-store";
 import { publicAuthService } from "@/services/public/auth/auth.service";
 import type { PublicChildDto } from "@/services/public/auth/auth.types";
 
@@ -65,7 +66,10 @@ export default function WhoIsLearningPage() {
               child={picked}
               onBack={backToProfiles}
               onSubmit={(pin) => publicAuthService.childLogin({ childId: picked.id, pin })}
-              onSuccess={() => window.location.assign("/learn")}
+              onSuccess={async () => {
+                await useSessionStore.getState().loadFamily(true);
+                router.replace("/learn");
+              }}
             />
           </div>
         ) : (

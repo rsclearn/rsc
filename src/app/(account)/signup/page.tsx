@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Checkbox, Field, Input } from "@/components/ui";
@@ -10,10 +11,12 @@ import { signupSchema, type SignupFormValues, type SignupRequest } from "@/forms
 import { publicAuthService } from "@/services/public/auth/auth.service";
 import { ApiError } from "@/services/http";
 import { showFormError } from "@/lib/form-errors";
+import { useSessionStore } from "@/lib/auth/session-store";
 import { FormAlert } from "@/components/shared/form-alert";
 import { POLICY_VERSIONS } from "@/config/accounts";
 
 export default function SignupPage() {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -26,7 +29,8 @@ export default function SignupPage() {
   const onSubmit = async (values: SignupRequest) => {
     try {
       await publicAuthService.signup(values);
-      window.location.assign("/parent/children?add=1");
+      await useSessionStore.getState().loadFamily(true);
+      router.replace("/parent/children?add=1");
     } catch (e) {
       if (e instanceof ApiError && e.code === "email_taken") {
         setError("email", { type: "server", message: "This email already has an account." });

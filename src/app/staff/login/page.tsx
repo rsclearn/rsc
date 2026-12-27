@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight } from "lucide-react";
@@ -10,6 +10,7 @@ import { StaffAuthFrame } from "@/components/content/staff-auth-frame";
 import { adminLoginSchema, type AdminLoginFormValues, type AdminLoginRequest } from "@/forms/admin/admin-login.form";
 import { adminAuthService } from "@/services/admin/auth/auth.service";
 import { useAdminSession } from "@/lib/auth/hooks";
+import { useSessionStore } from "@/lib/auth/session-store";
 import { showFormError } from "@/lib/form-errors";
 import { FormAlert } from "@/components/shared/form-alert";
 
@@ -20,6 +21,7 @@ function safeNext(next: string | null) {
 
 function StaffLoginInner() {
   const next = safeNext(useSearchParams().get("next"));
+  const router = useRouter();
   const { admin } = useAdminSession();
   const { register, handleSubmit, setError, formState } = useForm<AdminLoginFormValues, unknown, AdminLoginRequest>({
     resolver: zodResolver(adminLoginSchema),
@@ -29,13 +31,15 @@ function StaffLoginInner() {
 
   // Already signed in: continue to the admin panel.
   React.useEffect(() => {
-    if (admin) window.location.replace(next);
-  }, [admin, next]);
+    if (admin) router.replace(next);
+  }, [admin, next, router]);
 
   const onSubmit = async (values: AdminLoginRequest) => {
     try {
       await adminAuthService.login(values);
-      window.location.assign(next);
+      // Load the new session into memory, then navigate inside the app (no full page reload).
+      await useSessionStore.getState().loadAdmin(true);
+      router.replace(next);
     } catch (e) {
       showFormError(e, setError, { inline: true });
     }

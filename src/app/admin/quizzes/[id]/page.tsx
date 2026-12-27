@@ -3,7 +3,7 @@ import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Info, Minus, Plus, Rocket, Save, Search, Timer } from "lucide-react";
-import { Button, EmptyState, ErrorState, Field, Input, NativeSelect, PageHeader, PageSkeleton, SectionTitle, Switch, Textarea } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Field, Input, Select, PageHeader, PageSkeleton, SectionTitle, Switch, Textarea } from "@/components/ui";
 import { Breadcrumbs, ChildQuestionPreview, DIFFICULTY_LABEL, StatusBadge, TYPE_LABEL, yearLabel } from "@/components/content/common";
 import { useService } from "@/lib/hooks";
 import { useAdminSession } from "@/lib/auth/hooks";
@@ -144,14 +144,14 @@ function Builder({ data }: { data: Awaited<ReturnType<typeof getAssessment>> | n
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field id="b-kind" label="Kind">
-                  <NativeSelect value={kind} onChange={(e) => setKind(e.target.value as AssessmentInput["kind"])}>
+                  <Select value={kind} onChange={(e) => setKind(e.target.value as AssessmentInput["kind"])}>
                     <option value="quiz">Topic quiz</option>
                     <option value="diagnostic">Diagnostic</option>
                     <option value="mock">Timed mock paper</option>
-                  </NativeSelect>
+                  </Select>
                 </Field>
                 <Field id="b-year" label="Year group">
-                  <NativeSelect
+                  <Select
                     value={year}
                     onChange={(e) => {
                       setYear(e.target.value);
@@ -163,7 +163,7 @@ function Builder({ data }: { data: Awaited<ReturnType<typeof getAssessment>> | n
                         {yearLabel(y)}
                       </option>
                     ))}
-                  </NativeSelect>
+                  </Select>
                 </Field>
               </div>
             </div>
@@ -187,11 +187,11 @@ function Builder({ data }: { data: Awaited<ReturnType<typeof getAssessment>> | n
                 </Field>
               </div>
               <Field id="b-reveal" label="Show answers and explanations">
-                <NativeSelect value={settings.reveal} onChange={(e) => setS("reveal", e.target.value as RevealRule)}>
+                <Select value={settings.reveal} onChange={(e) => setS("reveal", e.target.value as RevealRule)}>
                   <option value="after_submit">After each submit</option>
                   <option value="after_final_attempt">Only after the final attempt</option>
                   <option value="never">Never (score and topic breakdown only)</option>
-                </NativeSelect>
+                </Select>
               </Field>
               <div className="flex flex-col gap-3 text-sm">
                 <label className="flex items-center justify-between gap-3">
@@ -224,26 +224,26 @@ function Builder({ data }: { data: Awaited<ReturnType<typeof getAssessment>> | n
                   <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate" aria-hidden />
                   <Input value={fq} onChange={(e) => setFq(e.target.value)} placeholder="Search" className="h-9 pl-9 text-sm" />
                 </label>
-                <NativeSelect aria-label="Topic" value={fTopic} onChange={(e) => setFTopic(e.target.value)} className="col-span-2 h-9 text-sm">
+                <Select aria-label="Topic" value={fTopic} onChange={(e) => setFTopic(e.target.value)} className="col-span-2 h-9 text-sm">
                   <option value="">All topics</option>
                   {topics.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.title}
                     </option>
                   ))}
-                </NativeSelect>
-                <NativeSelect aria-label="Type" value={fType} onChange={(e) => setFType(e.target.value)} className="h-9 text-sm">
+                </Select>
+                <Select aria-label="Type" value={fType} onChange={(e) => setFType(e.target.value)} className="h-9 text-sm">
                   <option value="">All types</option>
                   <option value="single">Single choice</option>
                   <option value="multiple">Multiple choice</option>
                   <option value="numeric">Number answer</option>
-                </NativeSelect>
-                <NativeSelect aria-label="Difficulty" value={fDiff} onChange={(e) => setFDiff(e.target.value)} className="h-9 text-sm">
+                </Select>
+                <Select aria-label="Difficulty" value={fDiff} onChange={(e) => setFDiff(e.target.value)} className="h-9 text-sm">
                   <option value="">Any difficulty</option>
                   <option value="1">Easy</option>
                   <option value="2">Medium</option>
                   <option value="3">Hard</option>
-                </NativeSelect>
+                </Select>
               </div>
               <ul className="max-h-[28rem] divide-y divide-line overflow-y-auto border-y border-line">
                 {bank.length === 0 && <li className="py-6 text-center text-sm text-slate">No published questions match.</li>}

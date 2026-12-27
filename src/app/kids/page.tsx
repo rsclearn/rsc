@@ -4,6 +4,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Home } from "lucide-react";
@@ -11,6 +12,7 @@ import { Logo, Mascot } from "@/components/brand";
 import { PinPad, ProfilePicker } from "@/components/learner/pin-login";
 import { ErrorState, Skeleton } from "@/components/ui";
 import { useFamilySession } from "@/lib/auth/hooks";
+import { useSessionStore } from "@/lib/auth/session-store";
 import { familyCodeSchema, type FamilyCodeFormValues, type FamilyLookupRequest } from "@/forms/public/family-code.form";
 import { publicAuthService } from "@/services/public/auth/auth.service";
 import type { FamilyLookupResponse, PublicChildDto } from "@/services/public/auth/auth.types";
@@ -42,6 +44,7 @@ const noSubscribe = () => () => {};
 
 export default function KidsLoginPage() {
   const family = useFamilySession();
+  const router = useRouter();
   // undefined while rendering on the server, then the code remembered on this device (or null).
   const remembered = React.useSyncExternalStore(noSubscribe, readRememberedCode, () => undefined);
   const [view, setView] = React.useState<View>({ step: "start" });
@@ -171,7 +174,10 @@ export default function KidsLoginPage() {
             child={picked}
             onBack={backToProfiles}
             onSubmit={(pin) => publicAuthService.childLogin({ childId: picked.id, pin, familyCode: shown.family.familyCode })}
-            onSuccess={() => window.location.assign("/learn")}
+            onSuccess={async () => {
+              await useSessionStore.getState().loadFamily(true);
+              router.replace("/learn");
+            }}
           />
         ) : (
           <div className="flex w-full flex-col items-center text-center">

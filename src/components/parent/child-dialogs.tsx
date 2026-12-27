@@ -5,7 +5,7 @@ import { Controller, useForm, type Control, type FieldErrors, type UseFormRegist
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ShieldCheck } from "lucide-react";
 import { Avatar, AVATAR_LABEL } from "@/components/brand";
-import { Button, Dialog, DialogContent, Field, Input, NativeSelect } from "@/components/ui";
+import { Button, Dialog, DialogContent, Field, Input, Select } from "@/components/ui";
 import { AVATAR_IDS, YEAR_GROUPS } from "@/config/accounts";
 import {
   childPinSchema,
@@ -75,13 +75,13 @@ function ChildDetailsFields<T extends DetailsValues>({
           <Input autoComplete="off" maxLength={24} {...reg("nickname")} />
         </Field>
         <Field id="yearGroup" label="Year group" error={errs.yearGroup?.message}>
-          <NativeSelect {...reg("yearGroup")}>
+          <Select {...reg("yearGroup")}>
             {YEAR_GROUPS.map((y) => (
               <option key={y} value={y}>
                 Year {y}
               </option>
             ))}
-          </NativeSelect>
+          </Select>
         </Field>
       </div>
       <fieldset>

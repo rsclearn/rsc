@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { useService } from "@/lib/hooks";
 import { getReport } from "@/lib/services/reports";
 import { listOrders } from "@/lib/services/admin";
-import { Badge, ErrorState, Figure, FigureRow, NativeSelect, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
+import { Badge, ErrorState, Figure, FigureRow, Select, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
 import { MultiLine, RevenueArea } from "@/components/admin/lazy-charts";
 import { OrderStatusBadge } from "@/components/admin/common";
 import { formatGBP } from "@/lib/utils";
@@ -26,11 +26,11 @@ export default function AdminDashboard() {
         title="Dashboard"
         description="Accounts, subscriptions and revenue at a glance. All figures are demo data."
         actions={
-          <NativeSelect aria-label="Date range" value={range} onChange={(e) => setRange(Number(e.target.value))} className="h-10 w-auto">
+          <Select aria-label="Date range" value={range} onChange={(e) => setRange(Number(e.target.value))} className="h-10 w-auto">
             <option value={28}>Last 4 weeks</option>
             <option value={56}>Last 8 weeks</option>
             <option value={91}>Last 13 weeks</option>
-          </NativeSelect>
+          </Select>
         }
       />
 

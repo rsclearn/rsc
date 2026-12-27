@@ -4,7 +4,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { ArrowRight, Clock, Download, FlaskConical, Mail, RotateCcw, Star, Trash2, WifiOff } from "lucide-react";
 import { Logo, Mascot, Scribble } from "@/components/brand";
-import { Badge, Button, DemoTag, Field, NativeSelect, Skeleton, Textarea } from "@/components/ui";
+import { Badge, Button, DemoTag, Field, Select, Skeleton, Textarea } from "@/components/ui";
 import { deleteFeedback, feedbackAsCsv, feedbackAsJson, listFeedback, submitFeedback } from "@/lib/services/feedback";
 import { downloadText } from "@/lib/services/reports";
 import { useService } from "@/lib/hooks";
@@ -230,11 +230,11 @@ function FeedbackSection() {
           <p className="mt-1 text-slate">Saved in this browser only. Export it as JSON or CSV and send the file to the team. No external service is used.</p>
           <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>
             <Field id="fb-page" label="Page or flow">
-              <NativeSelect value={page} onChange={(e) => setPage(e.target.value)}>
+              <Select value={page} onChange={(e) => setPage(e.target.value)}>
                 {["Homepage", "Pricing & catalogue", "Sign up & checkout", "Parent dashboard", "Progress reports", "Child login", "Learner portal", "Quizzes & mocks", "Admin: content", "Admin: accounts", "Emails", "Other"].map((p) => (
                   <option key={p}>{p}</option>
                 ))}
-              </NativeSelect>
+              </Select>
             </Field>
             <fieldset aria-describedby={errors.rating ? "fb-rating-err" : undefined}>
               <legend className="mb-1.5 text-sm font-semibold">Rating</legend>

@@ -14,7 +14,7 @@ import {
 } from "@tanstack/react-table/legacy";
 import { ArrowDownUp, ChevronLeft, ChevronRight, FilePlus2, Rocket, Search, X } from "lucide-react";
 import { toast } from "sonner";
-import { Button, EmptyState, ErrorState, Input, NativeSelect, PageHeader, PageSkeleton } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Input, Select, PageHeader, PageSkeleton } from "@/components/ui";
 import { DIFFICULTY_LABEL, StatusBadge, TYPE_LABEL, yearLabel } from "@/components/content/common";
 import { useService } from "@/lib/hooks";
 import { useAdminSession } from "@/lib/auth/hooks";
@@ -187,38 +187,38 @@ function QuestionBank() {
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate" aria-hidden />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search ID, wording or topic" className="h-10 pl-9 text-sm" />
         </label>
-        <NativeSelect aria-label="Year" value={f.year} onChange={(e) => setParam({ year: e.target.value, topic: null })} className="h-10 text-sm">
+        <Select aria-label="Year" value={f.year} onChange={(e) => setParam({ year: e.target.value, topic: null })} className="h-10 text-sm">
           <option value="">All years</option>
           <option value="3">Year 3</option>
           <option value="4">Year 4</option>
           <option value="5">Year 5</option>
           <option value="6">Year 6</option>
-        </NativeSelect>
-        <NativeSelect aria-label="Topic" value={f.topic} onChange={(e) => setParam({ topic: e.target.value })} className="h-10 text-sm">
+        </Select>
+        <Select aria-label="Topic" value={f.topic} onChange={(e) => setParam({ topic: e.target.value })} className="h-10 text-sm">
           <option value="">All topics</option>
           {topicChoices.map((t) => (
             <option key={t.id} value={t.id}>
               {t.title}
             </option>
           ))}
-        </NativeSelect>
-        <NativeSelect aria-label="Type" value={f.type} onChange={(e) => setParam({ type: e.target.value })} className="h-10 text-sm">
+        </Select>
+        <Select aria-label="Type" value={f.type} onChange={(e) => setParam({ type: e.target.value })} className="h-10 text-sm">
           <option value="">All types</option>
           <option value="single">Single choice</option>
           <option value="multiple">Multiple choice</option>
           <option value="numeric">Number answer</option>
-        </NativeSelect>
-        <NativeSelect aria-label="Difficulty" value={f.difficulty} onChange={(e) => setParam({ difficulty: e.target.value })} className="h-10 text-sm">
+        </Select>
+        <Select aria-label="Difficulty" value={f.difficulty} onChange={(e) => setParam({ difficulty: e.target.value })} className="h-10 text-sm">
           <option value="">Any difficulty</option>
           <option value="1">Easy</option>
           <option value="2">Medium</option>
           <option value="3">Hard</option>
-        </NativeSelect>
-        <NativeSelect aria-label="Status" value={f.status} onChange={(e) => setParam({ status: e.target.value })} className="h-10 text-sm">
+        </Select>
+        <Select aria-label="Status" value={f.status} onChange={(e) => setParam({ status: e.target.value })} className="h-10 text-sm">
           <option value="">Any status</option>
           <option value="draft">Draft</option>
           <option value="published">Published</option>
-        </NativeSelect>
+        </Select>
       </div>
 
       <div className="mb-3 flex min-h-10 flex-wrap items-center gap-3 text-sm">

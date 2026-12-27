@@ -6,7 +6,7 @@ import type { EmailTemplateId } from "@/types";
 import { useDemoStore } from "@/lib/demo-db/store";
 import { useHydrated, useNow } from "@/lib/hooks";
 import { Logo } from "@/components/brand";
-import { Badge, DemoTag, EmptyState, Input, NativeSelect, PageSkeleton } from "@/components/ui";
+import { Badge, DemoTag, EmptyState, Input, Select, PageSkeleton } from "@/components/ui";
 import { EmailMeta, EmailRender, TEMPLATE_META } from "@/components/shared/email-render";
 import { cn, formatRelative } from "@/lib/utils";
 
@@ -57,14 +57,14 @@ export default function OutboxPage() {
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate" aria-hidden />
                 <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search recipient, subject or trigger…" aria-label="Search emails" className="h-10 pl-9" />
               </div>
-              <NativeSelect value={tpl} onChange={(e) => setTpl(e.target.value as EmailTemplateId | "")} aria-label="Filter by template" className="h-10 w-auto">
+              <Select value={tpl} onChange={(e) => setTpl(e.target.value as EmailTemplateId | "")} aria-label="Filter by template" className="h-10 w-auto">
                 <option value="">All templates</option>
                 {(Object.keys(TEMPLATE_META) as EmailTemplateId[]).map((t) => (
                   <option key={t} value={t}>
                     {TEMPLATE_META[t].label}
                   </option>
                 ))}
-              </NativeSelect>
+              </Select>
             </div>
 
             {shown.length === 0 ? (
