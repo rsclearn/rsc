@@ -3,7 +3,7 @@ import * as React from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { toast } from "sonner";
 import { ChevronDown, Mail, Send } from "lucide-react";
-import { Button, Field, NativeSelect, PageHeader, PageSkeleton, Textarea } from "@/components/ui";
+import { Button, Field, Select, PageHeader, PageSkeleton, Textarea } from "@/components/ui";
 import { useFamilySession } from "@/lib/auth/hooks";
 import { submitContactRequest, type ContactTopic } from "@/lib/services/contact";
 import { siteConfig } from "@/config/site";
@@ -60,12 +60,12 @@ export default function CustomerSupportPage() {
           </p>
           <form onSubmit={send} noValidate className="mt-5 flex flex-col gap-4">
             <Field id="cs-topic" label="What is it about?">
-              <NativeSelect value={topic} onChange={(e) => setTopic(e.target.value as ContactTopic)}>
+              <Select value={topic} onChange={(e) => setTopic(e.target.value as ContactTopic)}>
                 <option value="general">General question</option>
                 <option value="billing">Plan or payment</option>
                 <option value="technical">Something isn&apos;t working</option>
                 <option value="content">Lessons and content</option>
-              </NativeSelect>
+              </Select>
             </Field>
             <Field id="cs-message" label="Message" error={err} hint={`We'll reply to ${parent.email}.`}>
               <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={6} />

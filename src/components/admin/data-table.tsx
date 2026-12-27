@@ -15,7 +15,7 @@ import {
 } from "@tanstack/react-table/legacy";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button, Checkbox, Input, NativeSelect } from "@/components/ui";
+import { Button, Checkbox, Input, Select } from "@/components/ui";
 
 export interface TableFilter<T> {
   id: string;
@@ -157,7 +157,7 @@ export function DataTable<T extends RowData>({
           />
         </div>
         {filters.map((f) => (
-          <NativeSelect
+          <Select
             key={f.id}
             aria-label={f.label}
             value={filterVals[f.id] ?? ""}
@@ -173,7 +173,7 @@ export function DataTable<T extends RowData>({
                 {o.label}
               </option>
             ))}
-          </NativeSelect>
+          </Select>
         ))}
         {anyFilter && (
           <Button

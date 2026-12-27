@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Plus, Search, Timer } from "lucide-react";
-import { Button, EmptyState, ErrorState, Input, NativeSelect, PageHeader, PageSkeleton } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Input, Select, PageHeader, PageSkeleton } from "@/components/ui";
 import { StatusBadge, yearLabel } from "@/components/content/common";
 import { useService } from "@/lib/hooks";
 import { useAdminSession } from "@/lib/auth/hooks";
@@ -45,12 +45,12 @@ export default function BuilderListPage() {
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate" aria-hidden />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title" className="h-10 pl-9 text-sm" />
         </label>
-        <NativeSelect aria-label="Kind" value={kind} onChange={(e) => setKind(e.target.value)} className="h-10 text-sm sm:w-48">
+        <Select aria-label="Kind" value={kind} onChange={(e) => setKind(e.target.value)} className="h-10 text-sm sm:w-48">
           <option value="">All kinds</option>
           <option value="quiz">Topic quizzes</option>
           <option value="diagnostic">Diagnostics</option>
           <option value="mock">Timed mocks</option>
-        </NativeSelect>
+        </Select>
       </div>
       {rows.length === 0 ? (
         <EmptyState title="Nothing found" />

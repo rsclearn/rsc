@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Button, DemoTag, Field, Input, NativeSelect, Textarea } from "@/components/ui";
+import { Button, DemoTag, Field, Input, Select, Textarea } from "@/components/ui";
 import { DrawnTick } from "@/components/brand";
 import { submitContactRequest } from "@/lib/services/contact";
 import { useHydrated } from "@/lib/hooks";
@@ -66,12 +66,12 @@ export function ContactForm() {
         <Input type="email" autoComplete="email" {...register("email")} />
       </Field>
       <Field id="c-topic" label="What is it about?" className="sm:col-span-2" error={errors.topic?.message}>
-        <NativeSelect {...register("topic")}>
+        <Select {...register("topic")}>
           <option value="general">A general question</option>
           <option value="billing">Billing or plans</option>
           <option value="technical">Something isn&apos;t working</option>
           <option value="content">Lessons or questions</option>
-        </NativeSelect>
+        </Select>
       </Field>
       <Field id="c-message" label="Your message" className="sm:col-span-2" hint="Please don't include your child's surname or school." error={errors.message?.message}>
         <Textarea rows={6} {...register("message")} />

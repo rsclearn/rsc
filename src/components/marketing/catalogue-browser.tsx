@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Search } from "lucide-react";
-import { DemoTag } from "@/components/ui";
+import { DemoTag, Select } from "@/components/ui";
 import { cn, formatGBP } from "@/lib/utils";
 import type { Product, ProductType } from "@/types";
 import { ProductObject } from "./mockups";
@@ -94,18 +94,18 @@ export function CatalogueBrowser({ items }: { items: CatalogueItem[] }) {
           <label className="sr-only" htmlFor="year-filter">
             Year group
           </label>
-          <select
+          <Select
             id="year-filter"
             value={year}
             onChange={(e) => setParam("year", e.target.value)}
-            className="h-11 rounded-full border border-ink/20 bg-white px-4 text-[15px] font-medium"
+            className="h-11 w-auto min-w-40 rounded-full border-ink/20 px-4 font-medium"
           >
             {YEARS.map((y) => (
               <option key={y.id} value={y.id}>
                 {y.label}
               </option>
             ))}
-          </select>
+          </Select>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate" aria-hidden />
             <label htmlFor="cat-search" className="sr-only">

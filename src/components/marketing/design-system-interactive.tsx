@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { ArrowRight, Trash2 } from "lucide-react";
-import { Button, DisabledReason, Field, Input, NativeSelect, SectionTitle, Switch, Textarea } from "@/components/ui";
+import { Button, DisabledReason, Field, Input, Select, SectionTitle, Switch, Textarea } from "@/components/ui";
 
 export function DesignSystemInteractive() {
   const [on, setOn] = React.useState(true);
@@ -43,11 +43,11 @@ export function DesignSystemInteractive() {
             <Input defaultValue="sarah@" />
           </Field>
           <Field id="ds-year" label="Year group">
-            <NativeSelect defaultValue="5">
+            <Select defaultValue="5">
               <option value="3">Year 3</option>
               <option value="4">Year 4</option>
               <option value="5">Year 5</option>
-            </NativeSelect>
+            </Select>
           </Field>
           <div className="flex items-center gap-3 pt-7">
             <Switch checked={on} onCheckedChange={setOn} label="Weekly summary email" id="ds-switch" />

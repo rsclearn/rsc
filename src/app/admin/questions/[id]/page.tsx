@@ -9,7 +9,7 @@ import {
   ErrorState,
   Field,
   Input,
-  NativeSelect,
+  Select,
   PageHeader,
   PageSkeleton,
   Switch,
@@ -197,30 +197,30 @@ function Editor({ data }: { data: Awaited<ReturnType<typeof getQuestion>> | null
           <fieldset disabled={readOnly} className="flex flex-col gap-5 disabled:opacity-80">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Field id="f-yearGroup" label="Year group" error={errors.yearGroup}>
-                <NativeSelect value={String(v.yearGroup)} onChange={(e) => { set("yearGroup", e.target.value as QuestionInput["yearGroup"]); set("topicId", ""); }}>
+                <Select value={String(v.yearGroup)} onChange={(e) => { set("yearGroup", e.target.value as QuestionInput["yearGroup"]); set("topicId", ""); }}>
                   {["3", "4", "5", "6"].map((y) => (
                     <option key={y} value={y}>
                       {yearLabel(y)}
                     </option>
                   ))}
-                </NativeSelect>
+                </Select>
               </Field>
               <Field id="f-topicId" label="Topic" error={errors.topicId} className="lg:col-span-1">
-                <NativeSelect value={v.topicId} onChange={(e) => set("topicId", e.target.value)}>
+                <Select value={v.topicId} onChange={(e) => set("topicId", e.target.value)}>
                   <option value="">Choose a topic…</option>
                   {topicChoices.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.title}
                     </option>
                   ))}
-                </NativeSelect>
+                </Select>
               </Field>
               <Field id="f-difficulty" label="Difficulty" error={errors.difficulty}>
-                <NativeSelect value={String(v.difficulty)} onChange={(e) => set("difficulty", Number(e.target.value))}>
+                <Select value={String(v.difficulty)} onChange={(e) => set("difficulty", Number(e.target.value))}>
                   <option value="1">Easy</option>
                   <option value="2">Medium</option>
                   <option value="3">Hard</option>
-                </NativeSelect>
+                </Select>
               </Field>
               <Field id="f-marks" label="Marks" error={errors.marks}>
                 <Input type="number" min={1} max={10} value={String(v.marks)} onChange={(e) => set("marks", e.target.value === "" ? "" : Number(e.target.value))} />

@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Avatar } from "@/components/brand";
-import { Badge, Button, EmptyState, ErrorState, Input, NativeSelect, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorState, Input, Select, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
 import { AssignDialog, PRODUCT_TYPE_LABEL } from "@/components/parent/shared";
 import { useService } from "@/lib/hooks";
 import { listPurchases, type PurchaseRow } from "@/lib/services/parent";
@@ -49,21 +49,21 @@ function PurchasesInner() {
 
       <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]" role="search">
         <Input aria-label="Search purchases" placeholder="Search purchases" defaultValue={q} onChange={(e) => setParam("q", e.target.value)} />
-        <NativeSelect aria-label="Filter by status" value={status} onChange={(e) => setParam("status", e.target.value)}>
+        <Select aria-label="Filter by status" value={status} onChange={(e) => setParam("status", e.target.value)}>
           <option value="all">All statuses</option>
           <option value="active">Active</option>
           <option value="ended">Ended</option>
           <option value="paused">Paused</option>
           <option value="refunded">Refunded</option>
-        </NativeSelect>
-        <NativeSelect aria-label="Filter by child" value={child} onChange={(e) => setParam("child", e.target.value)}>
+        </Select>
+        <Select aria-label="Filter by child" value={child} onChange={(e) => setParam("child", e.target.value)}>
           <option value="all">All children</option>
           {data.children.map((c) => (
             <option key={c.id} value={c.id}>
               {c.nickname}
             </option>
           ))}
-        </NativeSelect>
+        </Select>
       </div>
 
       {rows.length === 0 ? (

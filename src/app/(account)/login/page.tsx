@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Smile } from "lucide-react";
@@ -9,6 +9,7 @@ import { Button, Field, Input } from "@/components/ui";
 import { loginSchema, type LoginFormValues, type LoginRequest } from "@/forms/public/login.form";
 import { publicAuthService } from "@/services/public/auth/auth.service";
 import { showFormError } from "@/lib/form-errors";
+import { useSessionStore } from "@/lib/auth/session-store";
 import { FormAlert } from "@/components/shared/form-alert";
 
 /** Only allow redirects back into the parent area (never to another site). */
@@ -18,6 +19,7 @@ function safeNext(next: string | null) {
 
 function LoginForm() {
   const next = safeNext(useSearchParams().get("next"));
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -28,7 +30,9 @@ function LoginForm() {
   const onSubmit = async (values: LoginRequest) => {
     try {
       await publicAuthService.login(values);
-      window.location.assign(next);
+      // Load the new session into memory, then navigate inside the app (no full page reload).
+      await useSessionStore.getState().loadFamily(true);
+      router.replace(next);
     } catch (e) {
       showFormError(e, setError, { inline: true });
     }

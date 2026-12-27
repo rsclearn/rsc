@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Search } from "lucide-react";
 import { useService } from "@/lib/hooks";
 import { catalogueOptions, getProduct, saveProduct, type ProductInput } from "@/lib/services/admin";
-import { Badge, Button, Checkbox, DemoTag, ErrorState, Field, Input, NativeSelect, PageHeader, PageSkeleton, SectionTitle, Switch, Textarea } from "@/components/ui";
+import { Badge, Button, Checkbox, DemoTag, ErrorState, Field, Input, Select, PageHeader, PageSkeleton, SectionTitle, Switch, Textarea } from "@/components/ui";
 import { BackLink } from "@/components/admin/common";
 import { TYPE_LABEL, accessLabel } from "@/components/admin/labels";
 import { formatGBP } from "@/lib/utils";
@@ -182,13 +182,13 @@ function Editor({ initial }: { initial?: Product }) {
             </SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="type" label="Product type">
-                <NativeSelect value={f.type} onChange={(e) => set("type", e.target.value as Product["type"])}>
+                <Select value={f.type} onChange={(e) => set("type", e.target.value as Product["type"])}>
                   {Object.entries(TYPE_LABEL).map(([v, l]) => (
                     <option key={v} value={v}>
                       {l}
                     </option>
                   ))}
-                </NativeSelect>
+                </Select>
               </Field>
               <Field id="title" label="Title" error={errors.title}>
                 <Input value={f.title} onChange={(e) => set("title", e.target.value)} />
@@ -228,11 +228,11 @@ function Editor({ initial }: { initial?: Product }) {
                 <Input inputMode="decimal" value={f.price} onChange={(e) => set("price", e.target.value)} />
               </Field>
               <Field id="access" label="Access length">
-                <NativeSelect value={f.accessType} onChange={(e) => set("accessType", e.target.value as Product["accessType"])}>
+                <Select value={f.accessType} onChange={(e) => set("accessType", e.target.value as Product["accessType"])}>
                   <option value="lifetime">Lifetime</option>
                   <option value="fixed_days">Fixed duration (days)</option>
                   <option value="subscription">Subscription</option>
-                </NativeSelect>
+                </Select>
               </Field>
               {f.accessType === "fixed_days" && (
                 <Field id="fixedDays" label="Number of days" error={errors.fixedDays}>
@@ -241,10 +241,10 @@ function Editor({ initial }: { initial?: Product }) {
               )}
               {f.accessType === "subscription" && (
                 <Field id="interval" label="Billing interval">
-                  <NativeSelect value={f.interval} onChange={(e) => set("interval", e.target.value as "month" | "year")}>
+                  <Select value={f.interval} onChange={(e) => set("interval", e.target.value as "month" | "year")}>
                     <option value="month">Monthly</option>
                     <option value="year">Yearly</option>
-                  </NativeSelect>
+                  </Select>
                 </Field>
               )}
               <Field id="seats" label="Child seats included">

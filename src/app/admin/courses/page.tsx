@@ -2,135 +2,100 @@
 import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { FolderPlus } from "lucide-react";
-import { Button, Dialog, DialogContent, ErrorState, Field, Input, NativeSelect, PageHeader, PageSkeleton, Textarea } from "@/components/ui";
-import { CourseTree } from "@/components/content/course-tree";
-import { StatusBadge, yearLabel } from "@/components/content/common";
-import { useService } from "@/lib/hooks";
-import { useAdminSession } from "@/lib/auth/hooks";
-import { createCourse, getCourseTree } from "@/lib/services/content-workflow";
-import { cn } from "@/lib/utils";
+import { ArrowDown, ArrowUp, FolderPlus } from "lucide-react";
+import { Button, EmptyState, ErrorState, PageHeader, PageSkeleton, Progress } from "@/components/ui";
+import { CourseFormDialog } from "@/components/content/course-form-dialog";
+import { SUBJECT_LABELS } from "@/config/curriculum";
+import { adminCoursesService } from "@/services/admin/courses/courses.service";
+import type { CourseSummaryDto } from "@/services/admin/courses/courses.types";
+import { useApiData } from "@/lib/use-api";
+import { showFormError } from "@/lib/form-errors";
 
 export default function CoursesPage() {
-  const { data, error, loading, reload } = useService(getCourseTree);
-  const { admin: me } = useAdminSession();
-  const canEdit = !!me;
-  const [active, setActive] = React.useState<string | null>(null);
+  const { data, error, loading, reload } = useApiData(adminCoursesService.list);
   const [newOpen, setNewOpen] = React.useState(false);
+  const [order, setOrder] = React.useState<string[] | null>(null);
 
   if (loading) return <PageSkeleton rows={8} />;
-  if (error || !data) return <ErrorState error={error ?? "Could not load"} onRetry={reload} />;
-  const current = data.find((t) => t.course.id === active) ?? data[0];
+  if (error || !data) return <ErrorState error={error ?? "Could not load the courses"} onRetry={reload} />;
+
+  const ids = order && order.length === data.length ? order : data.map((c) => c.id);
+  const courses = ids.map((id) => data.find((c) => c.id === id)).filter((c): c is CourseSummaryDto => !!c);
+  const totals = courses.reduce((t, c) => ({ lessons: t.lessons + c.lessonCount, approved: t.approved + c.approvedCount }), { lessons: 0, approved: 0 });
+
+  const move = async (id: string, delta: number) => {
+    const next = [...ids];
+    const from = next.indexOf(id);
+    const to = from + delta;
+    if (to < 0 || to >= next.length) return;
+    next.splice(to, 0, next.splice(from, 1)[0]);
+    setOrder(next);
+    try {
+      await adminCoursesService.reorder({ kind: "course", ids: next });
+      toast.success(`Moved ${delta < 0 ? "up" : "down"}`);
+    } catch (e) {
+      setOrder(null);
+      showFormError(e);
+    } finally {
+      reload();
+    }
+  };
 
   return (
     <>
       <PageHeader
         title="Courses & Lessons"
-        description="Year → Subject → Strand → Topic → Lesson. Drag to reorder, or use the arrow buttons with the keyboard."
+        description={`${courses.length} courses · ${totals.lessons} lessons · ${totals.approved} approved. Open a course to edit its strands, topics and lessons.`}
         actions={
-          canEdit && (
-            <Button onClick={() => setNewOpen(true)}>
-              <FolderPlus className="size-4" aria-hidden /> New course
-            </Button>
-          )
+          <Button onClick={() => setNewOpen(true)}>
+            <FolderPlus className="size-4" aria-hidden /> New course
+          </Button>
         }
       />
-      <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <nav aria-label="Courses" className="lg:border-r lg:border-line lg:pr-6">
-          <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col">
-            {data.map(({ course, strands }) => {
-              const lessons = strands.reduce((n, s) => n + s.topics.reduce((m, t) => m + t.lessons.length, 0), 0);
-              const on = current?.course.id === course.id;
-              return (
-                <li key={course.id} className="shrink-0">
-                  <button
-                    onClick={() => setActive(course.id)}
-                    aria-current={on ? "true" : undefined}
-                    className={cn("w-full rounded-[var(--radius-staff)] px-3 py-2.5 text-left", on ? "bg-primary-soft text-primary" : "hover:bg-lavender")}
-                  >
-                    <div className="font-semibold">{course.title}</div>
-                    <div className="text-xs text-slate">
-                      {yearLabel(course.yearGroup)} · {strands.length} strands · {lessons} lessons
-                    </div>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        {current && (
-          <section aria-labelledby="course-title" className="min-w-0">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-              <div className="min-w-0">
-                <h2 id="course-title" className="font-display text-2xl font-bold text-ink">
-                  {current.course.title}
-                </h2>
-                <p className="text-sm text-slate">{current.course.description}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <StatusBadge status={current.course.status} />
-                <Link href={`/admin/courses/${current.course.id}`} className="text-sm font-semibold text-primary hover:underline">
-                  Open course
+      {!courses.length ? (
+        <EmptyState title="No courses yet" body="Create the first course, or run the curriculum seed." />
+      ) : (
+        <ul className="divide-y divide-line border-y border-line">
+          {courses.map((c, i) => (
+            <li key={c.id} className="group flex flex-wrap items-center gap-x-6 gap-y-2 py-4">
+              <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: c.colour }} />
+              <div className="min-w-0 flex-1">
+                <Link href={`/admin/courses/${c.id}`} className="font-display text-lg font-bold text-ink hover:text-primary hover:underline">
+                  {c.title}
                 </Link>
+                <div className="text-sm text-slate">
+                  <span className="font-mono text-xs">{c.code}</span> · Year {c.yearGroup} · {SUBJECT_LABELS[c.subject]} · {c.strandCount} strands · {c.topicCount} topics ·{" "}
+                  {c.lessonCount} lessons · {Math.round(c.totalMinutes / 6) / 10} h
+                </div>
               </div>
-            </div>
-            <CourseTree key={current.course.id} tree={current} canEdit={canEdit} />
-          </section>
-        )}
-      </div>
-      <NewCourseDialog open={newOpen} onOpenChange={setNewOpen} onCreated={(id) => setActive(id)} />
+              <div className="w-48">
+                <div className="mb-1 flex justify-between text-xs text-slate">
+                  <span>Approved</span>
+                  <span className="tabular">
+                    {c.approvedCount} / {c.lessonCount}
+                  </span>
+                </div>
+                <Progress value={c.lessonCount ? (c.approvedCount / c.lessonCount) * 100 : 0} tone="mint" label={`${c.approvedCount} of ${c.lessonCount} lessons approved`} />
+              </div>
+              <span className="flex opacity-60 group-focus-within:opacity-100 group-hover:opacity-100">
+                <button type="button" onClick={() => move(c.id, -1)} disabled={i === 0} aria-label={`Move ${c.title} up`} className="rounded p-1.5 hover:bg-lavender disabled:opacity-30">
+                  <ArrowUp className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(c.id, 1)}
+                  disabled={i === courses.length - 1}
+                  aria-label={`Move ${c.title} down`}
+                  className="rounded p-1.5 hover:bg-lavender disabled:opacity-30"
+                >
+                  <ArrowDown className="size-4" />
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <CourseFormDialog open={newOpen} onOpenChange={setNewOpen} onSaved={() => reload()} />
     </>
-  );
-}
-
-function NewCourseDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (v: boolean) => void; onCreated: (id: string) => void }) {
-  const [title, setTitle] = React.useState("");
-  const [year, setYear] = React.useState("5");
-  const [desc, setDesc] = React.useState("");
-  const [err, setErr] = React.useState<string>();
-  const [busy, setBusy] = React.useState(false);
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="New course" description="Courses start as drafts and need approval before children can see them.">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBusy(true);
-            setErr(undefined);
-            try {
-              const id = await createCourse({ title, yearGroup: year, description: desc });
-              toast.success("Course created");
-              onCreated(id);
-              onOpenChange(false);
-              setTitle("");
-              setDesc("");
-            } catch (er) {
-              setErr((er as Error).message);
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <Field id="c-title" label="Title" error={err}>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} />
-          </Field>
-          <Field id="c-year" label="Year group">
-            <NativeSelect value={year} onChange={(e) => setYear(e.target.value)}>
-              <option value="3">Year 3</option>
-              <option value="4">Year 4</option>
-              <option value="5">Year 5</option>
-              <option value="6">Year 6</option>
-            </NativeSelect>
-          </Field>
-          <Field id="c-desc" label="Description">
-            <Textarea value={desc} onChange={(e) => setDesc(e.target.value)} />
-          </Field>
-          <Button type="submit" loading={busy}>
-            Create course
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }

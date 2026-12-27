@@ -66,21 +66,10 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
 );
 Textarea.displayName = "Textarea";
 
-export const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
-  ({ className, children, ...props }, ref) => (
-    <select
-      ref={ref}
-      className={cn(
-        "h-11 w-full rounded-xl border border-line bg-white px-3 text-[15px] text-ink hover:border-[#cfcde6] focus-visible:border-primary",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </select>
-  ),
-);
-NativeSelect.displayName = "NativeSelect";
+/** The app's styled dropdown (same props as a native <select>). See ./select.tsx. */
+export { Select } from "./select";
+export { ActionsMenu, ActionsMenuItem, ActionsMenuSeparator } from "./menu";
+export type { SelectProps } from "./select";
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return <label className={cn("text-sm font-semibold text-ink", className)} {...props} />;

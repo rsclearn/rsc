@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { KeyRound, Plus, ShieldOff } from "lucide-react";
 import { useService } from "@/lib/hooks";
 import { getParentDetail, grantAccess, revokeAccess } from "@/lib/services/admin";
-import { Badge, Button, Checkbox, ErrorState, Field, Input, NativeSelect, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
+import { Badge, Button, Checkbox, ErrorState, Field, Input, Select, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
 import { Avatar } from "@/components/brand";
 import { BackLink, DL, OrderStatusBadge, ReasonDialog, SubStatusBadge } from "@/components/admin/common";
 import { formatDate, formatDateTime, formatGBP } from "@/lib/utils";
@@ -188,13 +188,13 @@ export default function ParentDetailPage() {
         }}
       >
         <Field id="grant-product" label="Product">
-          <NativeSelect value={grant.productId} onChange={(e) => setGrant((g) => ({ ...g, productId: e.target.value }))}>
+          <Select value={grant.productId} onChange={(e) => setGrant((g) => ({ ...g, productId: e.target.value }))}>
             {products.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.title}
               </option>
             ))}
-          </NativeSelect>
+          </Select>
         </Field>
         <fieldset>
           <legend className="mb-1.5 text-sm font-semibold">Assign to</legend>
