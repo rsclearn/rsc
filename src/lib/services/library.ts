@@ -83,8 +83,8 @@ export async function getMyCourses(): Promise<CourseProgress[]> {
     .filter((c) => access.courseIds.has(c.id) && c.status === "published")
     .map((c) => courseProgress(child.id, c))
     .sort((a, b) => {
-      // Child's own year group first, then 11+
-      const rank = (c: Course) => (c.yearGroup === child.yearGroup ? 0 : c.yearGroup === "11plus" ? 1 : 2);
+      // Child's own year group first
+      const rank = (c: Course) => (c.yearGroup === child.yearGroup ? 0 : 1);
       return rank(a.course) - rank(b.course);
     });
 }

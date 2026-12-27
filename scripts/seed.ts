@@ -68,7 +68,7 @@ const FAMILIES: FamilySeed[] = [
     familyCode: "FAM-7K2Q",
     joinedDaysAgo: 62,
     children: [
-      { id: ACCOUNT_IDS.children.ayaan, nickname: "Ayaan", yearGroup: 5, avatarId: "fox", pin: "1234", goal: "Preparing for the 11+" },
+      { id: ACCOUNT_IDS.children.ayaan, nickname: "Ayaan", yearGroup: 5, avatarId: "fox", pin: "1234", goal: "Getting ready for Year 6" },
       { id: ACCOUNT_IDS.children.zara, nickname: "Zara", yearGroup: 3, avatarId: "panda", pin: "5678" },
     ],
   },

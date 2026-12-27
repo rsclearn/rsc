@@ -19,7 +19,7 @@ type Row = Partial<Record<(typeof HEADERS)[number], string>>;
 const VALID_ROWS: string[][] = [
   ["5", "t-y5-fractions", "single", "1", "1", "Which fraction is equal to one half?", "2/4", "2/3", "3/5", "1/3", "A", "", "", "2/4 simplifies to 1/2 when you divide top and bottom by 2."],
   ["4", "t-y4-multiply-divide", "numeric", "1", "1", "What is 9 × 6?", "", "", "", "", "54", "0", "", "9 lots of 6 make 54."],
-  ["11plus", "t-11plus-geometry", "multiple", "2", "2", "Select ALL the shapes with exactly 4 sides.", "Rhombus", "Trapezium", "Pentagon", "Triangle", "A,B", "", "", "A rhombus and a trapezium are both quadrilaterals."],
+  ["6", "t-y6-geometry", "multiple", "2", "2", "Select ALL the shapes with exactly 4 sides.", "Rhombus", "Trapezium", "Pentagon", "Triangle", "A,B", "", "", "A rhombus and a trapezium are both quadrilaterals."],
 ];
 const BAD_ROWS: string[][] = [
   ...VALID_ROWS.slice(0, 1),
@@ -60,12 +60,12 @@ function letterToIndex(s: string) {
 function checkRows(rows: Row[], db: Pick<DemoDB, "topics" | "courses">): Checked[] {
   return rows.map((raw, i) => {
     const errors: string[] = [];
-    const year = (raw.year ?? "").trim().toLowerCase().replace("+", "plus").replace("11plus", "11plus");
-    const yearOk = ["3", "4", "5", "11plus"].includes(year);
-    if (!yearOk) errors.push(`year: “${raw.year ?? ""}” must be 3, 4, 5 or 11plus`);
+    const year = (raw.year ?? "").trim();
+    const yearOk = ["3", "4", "5", "6"].includes(year);
+    if (!yearOk) errors.push(`year: “${raw.year ?? ""}” must be 3, 4, 5 or 6`);
     const topic = db.topics.find((t) => t.id === (raw.topic_id ?? "").trim());
     if (!topic) errors.push(`topic_id: “${raw.topic_id ?? ""}” does not exist`);
-    else if (yearOk && topic.courseId !== (year === "11plus" ? "c-11plus" : `c-y${year}`)) errors.push(`topic_id: belongs to a different year group`);
+    else if (yearOk && topic.courseId !== `c-y${year}`) errors.push(`topic_id: belongs to a different year group`);
     const type = (raw.type ?? "").trim().toLowerCase();
     const options = [raw.option_a, raw.option_b, raw.option_c, raw.option_d].map((o) => (o ?? "").trim()).filter(Boolean);
     const correctRaw = (raw.correct ?? "").trim();
@@ -218,7 +218,7 @@ export default function ImportPage() {
               <summary className="cursor-pointer font-semibold text-primary">Column guide and topic IDs</summary>
               <dl className="mt-3 grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1.5 text-slate">
                 <dt className="font-mono text-ink">year</dt>
-                <dd>3, 4, 5 or 11plus</dd>
+                <dd>3, 4, 5 or 6</dd>
                 <dt className="font-mono text-ink">type</dt>
                 <dd>single, multiple or numeric</dd>
                 <dt className="font-mono text-ink">difficulty</dt>

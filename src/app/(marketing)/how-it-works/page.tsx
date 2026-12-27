@@ -8,9 +8,9 @@ import { Annotation, Blob, PhoneMockup, TabletMockup, Wave } from "@/components/
 import { Reveal } from "@/components/marketing/reveal";
 
 export const metadata: Metadata = {
-  title: "How It Works: Online KS2 & 11+ Maths at Home",
+  title: "How It Works: Online Maths and English at Home",
   description:
-    "See how parents buy, children learn with short video lessons and auto-marked quizzes, and parents track progress by topic. Timed 11+ mocks with autosave.",
+    "See how parents buy, children learn with short video lessons and auto-marked quizzes, and parents track progress by topic. Timed SATs mock papers with autosave.",
   alternates: { canonical: "/how-it-works" },
 };
 
@@ -139,7 +139,7 @@ export default function HowItWorksPage() {
       <section aria-labelledby="mock-flow" className="bg-ink py-16 text-white sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <h2 id="mock-flow" className="max-w-2xl font-display text-4xl font-extrabold">
-            Inside a timed 11+ mock
+            Inside a timed SATs mock paper
           </h2>
           <ol className="mt-12 grid gap-10 border-t border-white/20 pt-10 md:grid-cols-4">
             {[

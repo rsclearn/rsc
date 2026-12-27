@@ -9,7 +9,7 @@ import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "About Us: From UK Tutoring Centres to Learning at Home",
-  description: `${siteConfig.name} is an online maths academy from a UK tutoring brand. Founder-led, teacher-approved KS2 and 11+ maths.`,
+  description: `${siteConfig.name} is an online academy from a UK tutoring brand. Founder-led, teacher-approved Maths and English for Years 1 to 6, with Year 6 SATs preparation.`,
   alternates: { canonical: "/about" },
 };
 
@@ -108,8 +108,8 @@ export default function AboutPage() {
             What&apos;s coming
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-slate">
-            We are starting with maths for Years 3 to 5 and the 11+. After the pilot, we plan to add English and other subjects, and the option to
-            book private sessions with Shola. We will tell you when they are ready, not before.
+            We are starting with Maths and English for Years 1 to 6, including Year 6 SATs preparation. Later, we plan to add more subjects and the
+            option to book private sessions with Shola. We will tell you when they are ready, not before.
           </p>
           <p className="mt-6 inline-block -rotate-2 rounded-md bg-sun px-4 py-2 font-display font-bold text-ink">{siteConfig.pilotLine}</p>
         </div>

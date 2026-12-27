@@ -6,9 +6,9 @@ import { JsonLd, breadcrumbLd } from "@/components/marketing/json-ld";
 import { ALL_FAQS, FAQ_GROUPS, faqPageLd } from "@/lib/marketing/faq";
 
 export const metadata: Metadata = {
-  title: "FAQ: Plans, 11+ Mocks, Marking and Child Safety",
+  title: "FAQ: Plans, SATs Mock Papers, Marking and Child Safety",
   description:
-    "Answers for parents: buying single workbooks, family plans for more than one child, how 11+ mocks are marked, what happens if Wi-Fi drops, and how we protect children's data.",
+    "Answers for parents: buying single workbooks, family plans for more than one child, how SATs mock papers are marked, what happens if Wi-Fi drops, and how we protect children's data.",
   alternates: { canonical: "/faq" },
 };
 

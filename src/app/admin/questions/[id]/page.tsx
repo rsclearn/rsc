@@ -97,7 +97,7 @@ function Editor({ data }: { data: Awaited<ReturnType<typeof getQuestion>> | null
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
   };
 
-  const courseFor = (y: string) => (y === "11plus" ? "c-11plus" : `c-y${y}`);
+  const courseFor = (y: string) => `c-y${y}`;
   const topicChoices = topics.filter((t) => t.courseId === courseFor(String(v.yearGroup)));
 
   const validate = (): boolean => {
@@ -198,7 +198,7 @@ function Editor({ data }: { data: Awaited<ReturnType<typeof getQuestion>> | null
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Field id="f-yearGroup" label="Year group" error={errors.yearGroup}>
                 <NativeSelect value={String(v.yearGroup)} onChange={(e) => { set("yearGroup", e.target.value as QuestionInput["yearGroup"]); set("topicId", ""); }}>
-                  {["3", "4", "5", "11plus"].map((y) => (
+                  {["3", "4", "5", "6"].map((y) => (
                     <option key={y} value={y}>
                       {yearLabel(y)}
                     </option>

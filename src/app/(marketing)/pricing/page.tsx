@@ -12,9 +12,9 @@ import { liveProducts, accessLabel } from "@/lib/marketing/catalogue";
 import { FAQ_GROUPS } from "@/lib/marketing/faq";
 
 export const metadata: Metadata = {
-  title: "Prices: KS2 & 11+ Maths Plans, Mock Packs and Workbooks",
+  title: "Prices: Maths and English Plans, SATs Mock Packs and Workbooks",
   description:
-    "Clear UK prices including VAT. Monthly or annual family plans, or buy one KS2 maths workbook, an 11+ mock test pack or a single course. Extra children at a discounted add-on.",
+    "Clear UK prices including VAT. Monthly or annual family plans, or buy one workbook, a SATs mock pack or a single course. Extra children at a discounted add-on.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -26,8 +26,8 @@ export default function PricingPage() {
   const annualSaving = monthly.pricePence * 12 - annual.pricePence;
 
   const rows: { label: string; m: boolean | string; a: boolean | string }[] = [
-    { label: "All courses (Years 3, 4, 5 and 11+)", m: true, a: true },
-    { label: "All quizzes, diagnostics and 3 timed mocks", m: true, a: true },
+    { label: "All Maths and English courses (Years 1 to 6)", m: true, a: true },
+    { label: "All quizzes, diagnostics and SATs mock papers", m: true, a: true },
     { label: "Every printable workbook", m: true, a: true },
     { label: "Topic-by-topic progress for each child", m: true, a: true },
     { label: "Children included", m: "1", a: "1" },
@@ -160,7 +160,7 @@ export default function PricingPage() {
                   <ProductObject type={p.type} className="hidden w-14 sm:block" />
                   <div>
                     <span className="font-display text-xl font-bold text-ink group-hover:text-primary">{p.title}</span>
-                    {p.type === "bundle" && <span className="ml-2 font-display text-sm font-bold italic text-coral-text">best value for the 11+</span>}
+                    {p.type === "bundle" && <span className="ml-2 font-display text-sm font-bold italic text-coral-text">best value for the SATs</span>}
                     <span className="block text-sm text-slate">{p.subtitle} · {accessLabel(p)}</span>
                   </div>
                   <span className="font-display text-2xl font-extrabold text-ink tabular">{formatGBP(p.pricePence)}</span>

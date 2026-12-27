@@ -42,7 +42,7 @@ const ent = (o: Partial<Entitlement>): Entitlement => ({
 describe("checklist #1: one workbook unlocks only that workbook", () => {
   const db = {
     subscriptions: [],
-    lessons: [{ id: "l1", courseId: "c-11plus" }] as never[],
+    lessons: [{ id: "l1", courseId: "c-y6" }] as never[],
     entitlements: [ent({ workbookIds: ["wb-y5-fractions"] })],
   };
   it("opens the workbook it was bought for", () => {
@@ -50,7 +50,7 @@ describe("checklist #1: one workbook unlocks only that workbook", () => {
   });
   it("does not open other workbooks, courses, lessons or mocks", () => {
     expect(canChildOpen(db, "ch1", NOW, { kind: "workbook", id: "wb-y3-place-value" })).toBe(false);
-    expect(canChildOpen(db, "ch1", NOW, { kind: "course", id: "c-11plus" })).toBe(false);
+    expect(canChildOpen(db, "ch1", NOW, { kind: "course", id: "c-y6" })).toBe(false);
     expect(canChildOpen(db, "ch1", NOW, { kind: "lesson", id: "l1" })).toBe(false);
     expect(canChildOpen(db, "ch1", NOW, { kind: "assessment", id: "a-mock-45" })).toBe(false);
   });
@@ -59,10 +59,10 @@ describe("checklist #1: one workbook unlocks only that workbook", () => {
 describe("checklist #3: children are separate", () => {
   const db = {
     subscriptions: [],
-    entitlements: [ent({ assignedChildIds: ["ch-ayaan"], courseIds: ["c-11plus"] }), ent({ id: "e2", assignedChildIds: ["ch-zara"], courseIds: ["c-y3"] })],
+    entitlements: [ent({ assignedChildIds: ["ch-ayaan"], courseIds: ["c-y6"] }), ent({ id: "e2", assignedChildIds: ["ch-zara"], courseIds: ["c-y3"] })],
   };
   it("each child sees only their own assignments", () => {
-    expect([...childAccess(db, "ch-ayaan", NOW).courseIds]).toEqual(["c-11plus"]);
+    expect([...childAccess(db, "ch-ayaan", NOW).courseIds]).toEqual(["c-y6"]);
     expect([...childAccess(db, "ch-zara", NOW).courseIds]).toEqual(["c-y3"]);
     expect(childAccess(db, "ch-stranger", NOW).courseIds.size).toBe(0);
   });
@@ -117,10 +117,10 @@ describe("seats and unlock suggestions", () => {
   });
   it("suggests the cheapest live product that unlocks a resource", () => {
     const products = [
-      { id: "a", status: "live", pricePence: 3900, unlocks: { courseIds: ["c-11plus"], assessmentIds: [], workbookIds: [] } },
-      { id: "b", status: "live", pricePence: 1999, unlocks: { courseIds: ["c-11plus"], assessmentIds: [], workbookIds: [] } },
-      { id: "c", status: "draft", pricePence: 100, unlocks: { courseIds: ["c-11plus"], assessmentIds: [], workbookIds: [] } },
+      { id: "a", status: "live", pricePence: 3900, unlocks: { courseIds: ["c-y6"], assessmentIds: [], workbookIds: [] } },
+      { id: "b", status: "live", pricePence: 1999, unlocks: { courseIds: ["c-y6"], assessmentIds: [], workbookIds: [] } },
+      { id: "c", status: "draft", pricePence: 100, unlocks: { courseIds: ["c-y6"], assessmentIds: [], workbookIds: [] } },
     ] as never[];
-    expect(productsUnlocking({ products }, { courseId: "c-11plus" }).map((p) => p.id)).toEqual(["b", "a"]);
+    expect(productsUnlocking({ products }, { courseId: "c-y6" }).map((p) => p.id)).toEqual(["b", "a"]);
   });
 });

@@ -62,12 +62,12 @@ describe("seed integrity", () => {
     expect(json).not.toMatch(/4000\s?0000/);
   });
 
-  it("Ayaan has a weak 11+ fractions topic and a revision recommendation", () => {
-    const rec = db.recommendations.find((r) => r.childId === ACCOUNT_IDS.children.ayaan && r.topicId === "t-11plus-fractions");
+  it("Ayaan has a weak Year 6 fractions topic and a revision recommendation", () => {
+    const rec = db.recommendations.find((r) => r.childId === ACCOUNT_IDS.children.ayaan && r.topicId === "t-y6-fractions");
     expect(rec).toBeDefined();
     expect(rec!.assessmentIds.length + rec!.lessonIds.length).toBeGreaterThan(0);
     const from = db.attempts.find((a) => a.id === rec!.fromAttemptId)!;
-    expect(from.topicBreakdown!.find((t) => t.topicId === "t-11plus-fractions")!.pct).toBeLessThan(60);
+    expect(from.topicBreakdown!.find((t) => t.topicId === "t-y6-fractions")!.pct).toBeLessThan(60);
   });
 
   it("Ayaan has at least 4 mock attempts for the trend chart", () => {
@@ -81,7 +81,7 @@ describe("seed integrity", () => {
   });
 
   it("Sarah's two children both have plan access, a stranger has none", () => {
-    expect(childAccess(db, ACCOUNT_IDS.children.ayaan, NOW).courseIds.has("c-11plus")).toBe(true);
+    expect(childAccess(db, ACCOUNT_IDS.children.ayaan, NOW).courseIds.has("c-y6")).toBe(true);
     expect(childAccess(db, ACCOUNT_IDS.children.zara, NOW).courseIds.has("c-y3")).toBe(true);
     expect(childAccess(db, "ch-unknown", NOW).courseIds.size).toBe(0);
   });

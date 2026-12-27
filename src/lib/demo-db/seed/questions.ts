@@ -8,7 +8,7 @@ import type { QuestionType, YearGroup } from "@/types";
 export interface SeedQuestion {
   id: string;
   topicId: string;
-  yearGroup: YearGroup | "11plus";
+  yearGroup: YearGroup;
   type: QuestionType;
   difficulty: 1 | 2 | 3;
   marks: number;
@@ -96,20 +96,20 @@ export const seedQuestions: SeedQuestion[] = [
   numeric("t-y5-shapes", 5, 2, "Two angles on a straight line are 65° and x°. What is x?", 115, "Angles on a straight line add up to 180°: 180 − 65 = 115.", () => 180 - 65, { unit: "°" }),
   single("t-y5-statistics", 5, 1, "A line graph is best for showing…", ["favourite colours", "temperature over a day", "number of pets per child", "shoe sizes in a class"], 1, "Line graphs show how something changes over time, like temperature."),
 
-  /* ---------------- 11+ ---------------- */
-  numeric("t-11plus-number", "11plus", 2, "What is 15% of 260?", 39, "10% = 26, 5% = 13; 26 + 13 = 39.", () => 260 * 0.15),
-  numeric("t-11plus-number", "11plus", 3, "What is the lowest common multiple of 6 and 8?", 24, "Multiples of 8: 8, 16, 24. 24 is also a multiple of 6.", () => 24),
-  numeric("t-11plus-fractions", "11plus", 2, "Work out 3/4 − 1/3. Give your answer as a decimal to 2 decimal places.", 0.42, "3/4 − 1/3 = 9/12 − 4/12 = 5/12 ≈ 0.42.", () => Math.round((5 / 12) * 100) / 100, { tolerance: 0.005 }),
-  single("t-11plus-fractions", "11plus", 2, "Simplify 18/24.", ["3/4", "2/3", "9/12", "6/8"], 0, "Divide top and bottom by 6: 18/24 = 3/4."),
-  numeric("t-11plus-fractions", "11plus", 3, "A jacket costs £60. It is reduced by 1/5. What is the new price in pounds?", 48, "1/5 of 60 = 12, so 60 − 12 = £48.", () => 60 - 60 / 5, { unit: "£" }),
-  numeric("t-11plus-algebra", "11plus", 2, "If 3n + 4 = 19, what is n?", 5, "3n = 19 − 4 = 15, so n = 15 ÷ 3 = 5.", () => (19 - 4) / 3),
-  single("t-11plus-algebra", "11plus", 3, "What is the next term? 2, 5, 10, 17, 26, …", ["35", "37", "36", "33"], 1, "The differences go 3, 5, 7, 9, so next is +11: 26 + 11 = 37."),
-  numeric("t-11plus-ratio", "11plus", 2, "Share £40 in the ratio 3 : 5. How much is the larger share in pounds?", 25, "8 parts = £40, so 1 part = £5, and 5 parts = £25.", () => (40 / 8) * 5, { unit: "£" }),
-  numeric("t-11plus-geometry", "11plus", 2, "What is the area of a triangle with base 10 cm and height 7 cm (in cm²)?", 35, "Area = ½ × base × height = ½ × 10 × 7 = 35 cm².", () => 0.5 * 10 * 7, { unit: "cm²" }),
-  multiple("t-11plus-geometry", "11plus", 3, "Select ALL the shapes whose interior angles add up to 360°.", ["Triangle", "Square", "Kite", "Pentagon"], [1, 2], "All quadrilaterals (like squares and kites) have angles adding to 360°. A triangle has 180°, a pentagon 540°."),
-  numeric("t-11plus-word-problems", "11plus", 3, "A train leaves at 09:47 and arrives at 11:15. How many minutes is the journey?", 88, "09:47 → 10:00 is 13 min, 10:00 → 11:15 is 75 min; 13 + 75 = 88.", () => 13 + 75),
-  numeric("t-11plus-word-problems", "11plus", 2, "Pens cost 45p each. How many pens can you buy with £5?", 11, "£5 = 500p. 500 ÷ 45 = 11 remainder 5, so 11 pens.", () => Math.floor(500 / 45)),
-  single("t-11plus-data", "11plus", 2, "What is the mean of 4, 7, 9 and 12?", ["7", "8", "9", "32"], 1, "Total = 32, divided by 4 numbers = 8."),
+  /* ---------------- Year 6 SATs ---------------- */
+  numeric("t-y6-number", 6, 2, "What is 15% of 260?", 39, "10% = 26, 5% = 13; 26 + 13 = 39.", () => 260 * 0.15),
+  numeric("t-y6-number", 6, 3, "What is the lowest common multiple of 6 and 8?", 24, "Multiples of 8: 8, 16, 24. 24 is also a multiple of 6.", () => 24),
+  numeric("t-y6-fractions", 6, 2, "Work out 3/4 − 1/3. Give your answer as a decimal to 2 decimal places.", 0.42, "3/4 − 1/3 = 9/12 − 4/12 = 5/12 ≈ 0.42.", () => Math.round((5 / 12) * 100) / 100, { tolerance: 0.005 }),
+  single("t-y6-fractions", 6, 2, "Simplify 18/24.", ["3/4", "2/3", "9/12", "6/8"], 0, "Divide top and bottom by 6: 18/24 = 3/4."),
+  numeric("t-y6-fractions", 6, 3, "A jacket costs £60. It is reduced by 1/5. What is the new price in pounds?", 48, "1/5 of 60 = 12, so 60 − 12 = £48.", () => 60 - 60 / 5, { unit: "£" }),
+  numeric("t-y6-algebra", 6, 2, "If 3n + 4 = 19, what is n?", 5, "3n = 19 − 4 = 15, so n = 15 ÷ 3 = 5.", () => (19 - 4) / 3),
+  single("t-y6-algebra", 6, 3, "What is the next term? 2, 5, 10, 17, 26, …", ["35", "37", "36", "33"], 1, "The differences go 3, 5, 7, 9, so next is +11: 26 + 11 = 37."),
+  numeric("t-y6-ratio", 6, 2, "Share £40 in the ratio 3 : 5. How much is the larger share in pounds?", 25, "8 parts = £40, so 1 part = £5, and 5 parts = £25.", () => (40 / 8) * 5, { unit: "£" }),
+  numeric("t-y6-geometry", 6, 2, "What is the area of a triangle with base 10 cm and height 7 cm (in cm²)?", 35, "Area = ½ × base × height = ½ × 10 × 7 = 35 cm².", () => 0.5 * 10 * 7, { unit: "cm²" }),
+  multiple("t-y6-geometry", 6, 3, "Select ALL the shapes whose interior angles add up to 360°.", ["Triangle", "Square", "Kite", "Pentagon"], [1, 2], "All quadrilaterals (like squares and kites) have angles adding to 360°. A triangle has 180°, a pentagon 540°."),
+  numeric("t-y6-word-problems", 6, 3, "A train leaves at 09:47 and arrives at 11:15. How many minutes is the journey?", 88, "09:47 → 10:00 is 13 min, 10:00 → 11:15 is 75 min; 13 + 75 = 88.", () => 13 + 75),
+  numeric("t-y6-word-problems", 6, 2, "Pens cost 45p each. How many pens can you buy with £5?", 11, "£5 = 500p. 500 ÷ 45 = 11 remainder 5, so 11 pens.", () => Math.floor(500 / 45)),
+  single("t-y6-data", 6, 2, "What is the mean of 4, 7, 9 and 12?", ["7", "8", "9", "32"], 1, "Total = 32, divided by 4 numbers = 8."),
 
   /* ======== Appended set (keep appending below; never insert above) ======== */
 
@@ -148,20 +148,20 @@ export const seedQuestions: SeedQuestion[] = [
   single("t-y5-statistics", 5, 1, "A line graph shows a plant was 4 cm tall on Monday and 10 cm on Friday. How much did it grow?", ["4 cm", "6 cm", "10 cm", "14 cm"], 1, "Growth is the difference: 10 − 4 = 6 cm."),
   numeric("t-y5-multiply-divide", 5, 3, "Work out 1,248 ÷ 6.", 208, "Short division: 12 ÷ 6 = 2, 4 ÷ 6 = 0 r 4, 48 ÷ 6 = 8. So 208.", () => 1248 / 6),
 
-  /* ---------------- 11+ (more) ---------------- */
-  numeric("t-11plus-ratio", "11plus", 2, "A recipe for 4 people uses 300 g of flour. How much flour is needed for 6 people, in grams?", 450, "300 ÷ 4 = 75 g per person, and 75 × 6 = 450 g.", () => (300 / 4) * 6, { unit: "g" }),
-  single("t-11plus-ratio", "11plus", 2, "3 pens cost £1.20. How much do 5 pens cost?", ["£1.80", "£2.00", "£2.40", "£6.00"], 1, "One pen costs £1.20 ÷ 3 = 40p, so 5 pens cost 5 × 40p = £2.00."),
-  numeric("t-11plus-data", "11plus", 2, "What is the median of 3, 9, 4, 7, 12?", 7, "Put them in order: 3, 4, 7, 9, 12. The middle number is 7.", () => [3, 9, 4, 7, 12].sort((a, b) => a - b)[2]),
-  single("t-11plus-data", "11plus", 2, "In a pie chart, a sector of 90° shows what fraction of the whole?", ["1/2", "1/3", "1/4", "1/6"], 2, "A whole pie chart is 360°, and 90/360 = 1/4."),
-  numeric("t-11plus-number", "11plus", 2, "What is the highest common factor of 18 and 30?", 6, "Factors of 18: 1, 2, 3, 6, 9, 18. Factors of 30: 1, 2, 3, 5, 6, 10, 15, 30. The highest shared one is 6.", () => 6),
-  multiple("t-11plus-number", "11plus", 2, "Select ALL the square numbers.", ["36", "48", "64", "90"], [0, 2], "36 = 6 × 6 and 64 = 8 × 8. 48 and 90 are not square numbers."),
-  numeric("t-11plus-algebra", "11plus", 2, "If 2x − 7 = 11, what is x?", 9, "Add 7 to both sides: 2x = 18, then divide by 2: x = 9.", () => (11 + 7) / 2),
-  single("t-11plus-algebra", "11plus", 3, "Which rule gives the nth term of 4, 7, 10, 13, …?", ["3n + 1", "n + 3", "4n", "3n + 4"], 0, "The sequence goes up by 3, so start with 3n. When n = 1, 3n = 3, and we need 4, so add 1: 3n + 1."),
-  numeric("t-11plus-geometry", "11plus", 3, "How many degrees is each interior angle of a regular hexagon?", 120, "Interior angles of a hexagon add up to (6 − 2) × 180 = 720°, and 720 ÷ 6 = 120°.", () => ((6 - 2) * 180) / 6, { unit: "°" }),
-  numeric("t-11plus-geometry", "11plus", 3, "An L-shape is a 6 cm × 4 cm rectangle with a 2 cm × 2 cm square cut from one corner. What is its area in cm²?", 20, "Whole rectangle = 24 cm², minus the 4 cm² square = 20 cm².", () => 6 * 4 - 2 * 2, { unit: "cm²" }),
-  numeric("t-11plus-word-problems", "11plus", 1, "A cinema ticket costs £7.50. How much do 4 tickets cost, in pounds?", 30, "£7.50 × 4 = £30 (two tickets are £15, so four are £30).", () => 7.5 * 4, { unit: "£" }),
-  numeric("t-11plus-word-problems", "11plus", 2, "Amy runs 2.4 km on Monday and 3.75 km on Tuesday. How far does she run altogether, in km?", 6.15, "Line up the decimal points: 2.40 + 3.75 = 6.15 km.", () => 2.4 + 3.75, { tolerance: 0.001, unit: "km" }),
-  numeric("t-11plus-fractions", "11plus", 1, "What is 2/3 of 45?", 30, "45 ÷ 3 = 15, then 15 × 2 = 30.", () => (45 / 3) * 2),
+  /* ---------------- Year 6 SATs (more) ---------------- */
+  numeric("t-y6-ratio", 6, 2, "A recipe for 4 people uses 300 g of flour. How much flour is needed for 6 people, in grams?", 450, "300 ÷ 4 = 75 g per person, and 75 × 6 = 450 g.", () => (300 / 4) * 6, { unit: "g" }),
+  single("t-y6-ratio", 6, 2, "3 pens cost £1.20. How much do 5 pens cost?", ["£1.80", "£2.00", "£2.40", "£6.00"], 1, "One pen costs £1.20 ÷ 3 = 40p, so 5 pens cost 5 × 40p = £2.00."),
+  numeric("t-y6-data", 6, 2, "What is the median of 3, 9, 4, 7, 12?", 7, "Put them in order: 3, 4, 7, 9, 12. The middle number is 7.", () => [3, 9, 4, 7, 12].sort((a, b) => a - b)[2]),
+  single("t-y6-data", 6, 2, "In a pie chart, a sector of 90° shows what fraction of the whole?", ["1/2", "1/3", "1/4", "1/6"], 2, "A whole pie chart is 360°, and 90/360 = 1/4."),
+  numeric("t-y6-number", 6, 2, "What is the highest common factor of 18 and 30?", 6, "Factors of 18: 1, 2, 3, 6, 9, 18. Factors of 30: 1, 2, 3, 5, 6, 10, 15, 30. The highest shared one is 6.", () => 6),
+  multiple("t-y6-number", 6, 2, "Select ALL the square numbers.", ["36", "48", "64", "90"], [0, 2], "36 = 6 × 6 and 64 = 8 × 8. 48 and 90 are not square numbers."),
+  numeric("t-y6-algebra", 6, 2, "If 2x − 7 = 11, what is x?", 9, "Add 7 to both sides: 2x = 18, then divide by 2: x = 9.", () => (11 + 7) / 2),
+  single("t-y6-algebra", 6, 3, "Which rule gives the nth term of 4, 7, 10, 13, …?", ["3n + 1", "n + 3", "4n", "3n + 4"], 0, "The sequence goes up by 3, so start with 3n. When n = 1, 3n = 3, and we need 4, so add 1: 3n + 1."),
+  numeric("t-y6-geometry", 6, 3, "How many degrees is each interior angle of a regular hexagon?", 120, "Interior angles of a hexagon add up to (6 − 2) × 180 = 720°, and 720 ÷ 6 = 120°.", () => ((6 - 2) * 180) / 6, { unit: "°" }),
+  numeric("t-y6-geometry", 6, 3, "An L-shape is a 6 cm × 4 cm rectangle with a 2 cm × 2 cm square cut from one corner. What is its area in cm²?", 20, "Whole rectangle = 24 cm², minus the 4 cm² square = 20 cm².", () => 6 * 4 - 2 * 2, { unit: "cm²" }),
+  numeric("t-y6-word-problems", 6, 1, "A cinema ticket costs £7.50. How much do 4 tickets cost, in pounds?", 30, "£7.50 × 4 = £30 (two tickets are £15, so four are £30).", () => 7.5 * 4, { unit: "£" }),
+  numeric("t-y6-word-problems", 6, 2, "Amy runs 2.4 km on Monday and 3.75 km on Tuesday. How far does she run altogether, in km?", 6.15, "Line up the decimal points: 2.40 + 3.75 = 6.15 km.", () => 2.4 + 3.75, { tolerance: 0.001, unit: "km" }),
+  numeric("t-y6-fractions", 6, 1, "What is 2/3 of 45?", 30, "45 ÷ 3 = 15, then 15 × 2 = 30.", () => (45 / 3) * 2),
 
   /* ---------------- Year 5: modules added from the client catalogue (appended so earlier IDs never shift) ---------------- */
   numeric("t-y5-add-subtract", 5, 2, "Work out 46,385 + 27,519.", 73904, "Add in columns from the ones, carrying when a column makes 10 or more: 73,904.", () => 46385 + 27519),

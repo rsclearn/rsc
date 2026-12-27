@@ -44,7 +44,7 @@ export default function MyCoursesPage() {
                   )}
                 >
                   <span className={cn("grid size-20 shrink-0 place-items-center rounded-full text-3xl font-bold text-white", tint.bg)} aria-hidden>
-                    {c.course.yearGroup === "11plus" ? "11+" : `Y${c.course.yearGroup}`}
+                    {`Y${c.course.yearGroup}`}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-2xl font-bold text-ink sm:text-3xl">{c.course.title}</span>

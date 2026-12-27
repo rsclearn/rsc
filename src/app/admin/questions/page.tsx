@@ -151,7 +151,7 @@ function QuestionBank() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const sortBy = (id: string) => setParam({ sort: id, dir: f.sort === id && f.dir === "asc" ? "desc" : "asc" });
   const activeFilters = ["q", "year", "topic", "type", "difficulty", "status"].filter((k) => params.get(k));
-  const topicChoices = topics.filter((t) => !f.year || t.courseId === (f.year === "11plus" ? "c-11plus" : `c-y${f.year}`));
+  const topicChoices = topics.filter((t) => !f.year || t.courseId === `c-y${f.year}`);
 
   const bulkPublish = async () => {
     const drafts = selectedIds.filter((id) => data?.find((r) => r.id === id)?.status === "draft");
@@ -192,7 +192,7 @@ function QuestionBank() {
           <option value="3">Year 3</option>
           <option value="4">Year 4</option>
           <option value="5">Year 5</option>
-          <option value="11plus">11+</option>
+          <option value="6">Year 6</option>
         </NativeSelect>
         <NativeSelect aria-label="Topic" value={f.topic} onChange={(e) => setParam({ topic: e.target.value })} className="h-10 text-sm">
           <option value="">All topics</option>

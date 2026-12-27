@@ -18,7 +18,7 @@ export function StatusBadge({ status }: { status: ContentStatus }) {
 
 export const TYPE_LABEL: Record<QuestionType, string> = { single: "Single choice", multiple: "Multiple choice", numeric: "Number answer" };
 
-export const yearLabel = (y: Question["yearGroup"] | string) => (y === "11plus" ? "11+" : `Year ${y}`);
+export const yearLabel = (y: Question["yearGroup"] | string) => `Year ${y}`;
 
 export const DIFFICULTY_LABEL: Record<1 | 2 | 3, string> = { 1: "Easy", 2: "Medium", 3: "Hard" };
 

@@ -15,8 +15,8 @@ Everything below is a placeholder or an undecided business choice in the prototy
 | Product | Demo price |
 |---|---|
 | Single Workbook | £6.99 one-off |
-| 11+ Mock Test Pack (3 timed mocks) | £14.99 one-off |
-| Single Course ("11+ Maths Made Easy") | £39.00 one-off |
+| Year 6 SATs Mock Pack (3 timed mock papers) | £14.99 one-off |
+| Single Course ("Year 6 SATs Preparation") | £39.00 one-off |
 | Monthly Plan | £19.99 / month for 1 child; extra child £9.99 / month (MOST POPULAR) |
 | Annual Plan | £179.00 / year for 1 child; extra child £89.00 / year |
 | Bundle (Course + 3 mocks + workbook) | £49.00 |

@@ -58,9 +58,9 @@ describe("seed questions", () => {
 describe("content structure", () => {
   const c = buildContent();
   it("has the four courses", () => {
-    expect(c.courses.map((x) => x.id).sort()).toEqual(["c-11plus", "c-y3", "c-y4", "c-y5"]);
+    expect(c.courses.map((x) => x.id).sort()).toEqual(["c-y3", "c-y4", "c-y5", "c-y6"]);
   });
-  it("has 3 timed 11+ mocks including a 3-minute demo mock", () => {
+  it("has 3 timed SATs mock papers including a 3-minute demo mock", () => {
     const mocks = c.assessments.filter((a) => a.kind === "mock");
     expect(mocks).toHaveLength(3);
     expect(mocks.map((m) => m.versions[0].settings.timeLimitMin).sort((a, b) => a! - b!)).toEqual([3, 20, 45]);

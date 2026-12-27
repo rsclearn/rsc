@@ -50,7 +50,7 @@ function Builder({ data }: { data: Awaited<ReturnType<typeof getAssessment>> | n
 
   const readOnly = !isAuthor;
   const live = a?.status === "published";
-  const courseId = year === "11plus" ? "c-11plus" : `c-y${year}`;
+  const courseId = `c-y${year}`;
   const topics = db.topics.filter((t) => t.courseId === courseId);
   const bank = db.questions.filter(
     (q) =>
@@ -147,7 +147,7 @@ function Builder({ data }: { data: Awaited<ReturnType<typeof getAssessment>> | n
                   <NativeSelect value={kind} onChange={(e) => setKind(e.target.value as AssessmentInput["kind"])}>
                     <option value="quiz">Topic quiz</option>
                     <option value="diagnostic">Diagnostic</option>
-                    <option value="mock">Timed 11+ mock</option>
+                    <option value="mock">Timed mock paper</option>
                   </NativeSelect>
                 </Field>
                 <Field id="b-year" label="Year group">
@@ -158,7 +158,7 @@ function Builder({ data }: { data: Awaited<ReturnType<typeof getAssessment>> | n
                       setFTopic("");
                     }}
                   >
-                    {["3", "4", "5", "11plus"].map((y) => (
+                    {["3", "4", "5", "6"].map((y) => (
                       <option key={y} value={y}>
                         {yearLabel(y)}
                       </option>

@@ -37,7 +37,7 @@ export function Hero() {
               {siteConfig.description}
             </p>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-slate">
-              Short video lessons, auto-marked quizzes and courses such as <strong className="font-semibold text-ink">11+ Preparation</strong>,
+              Short video lessons in <strong className="font-semibold text-ink">Maths and English for Years 1 to 6</strong>, auto-marked quizzes and Year 6 SATs practice,
               with a clear topic-by-topic view for parents. Buy just one workbook or the whole year.
             </p>
           </Reveal>

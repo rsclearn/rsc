@@ -13,7 +13,7 @@ import { cn, formatGBP } from "@/lib/utils";
 
 const GROUPS: { type: ProductType; title: string; blurb: string }[] = [
   { type: "workbook", title: "Workbooks", blurb: "Printable PDFs. Buy one topic at a time." },
-  { type: "mock_pack", title: "Mock packs", blurb: "Timed 11+ papers, marked in seconds." },
+  { type: "mock_pack", title: "Mock packs", blurb: "Timed SATs-style mock papers, marked in seconds." },
   { type: "course", title: "Courses", blurb: "Video lessons, quizzes and mocks for one course." },
   { type: "bundle", title: "Bundles", blurb: "Course, mocks and a workbook together for less." },
 ];

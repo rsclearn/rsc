@@ -15,7 +15,7 @@ Title: "Raising Successful Children (RSC) | Online Learning for Primary-Age Chil
 | 4 | How it works | Dotted curving SVG path with staggered giant numerals 1–4 |
 | 5 | For children | Full-bleed sky colour field between wave dividers, Lexend type, mascot, looping quiz-tap → star demo, rotated avatars |
 | 6 | For parents | One large dashboard composition on cream with three handwritten annotations (stacked notes on mobile) |
-| 7 | 11+ mocks | Dark ink band, huge live countdown numeral, three roman-numbered lines, "Saved"/offline indicators |
+| 7 | SATs mock papers | Dark ink band, huge live countdown numeral, three roman-numbered lines, "Saved"/offline indicators |
 | 8 | Safety promises | Typographic manifesto: sticky heading left, large statements with drawn ticks separated by thin rules |
 | 9 | Pricing teaser | Table-like typography with rules; Monthly circled by hand, "most popular" note |
 | 10 | FAQ teaser | Two-column editorial: heading left, large-question accordion right |

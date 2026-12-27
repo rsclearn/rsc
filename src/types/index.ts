@@ -163,7 +163,7 @@ export interface Course {
   id: ID;
   slug: string;
   title: string;
-  yearGroup: YearGroup | "11plus";
+  yearGroup: YearGroup;
   subject: "Maths";
   description: string;
   colour: "sky" | "coral" | "mint" | "sun" | "primary";
@@ -215,7 +215,7 @@ export interface Lesson {
 export interface Workbook {
   id: ID;
   title: string;
-  yearGroup: YearGroup | "11plus";
+  yearGroup: YearGroup;
   topicIds: ID[];
   fileUrl: string; // /demo/workbooks/xxx.pdf
   pages: number;
@@ -251,7 +251,7 @@ export interface QuestionVersion {
 
 export interface Question {
   id: ID; // Q-0001
-  yearGroup: YearGroup | "11plus";
+  yearGroup: YearGroup;
   topicId: ID;
   type: QuestionType;
   difficulty: 1 | 2 | 3;
@@ -289,7 +289,7 @@ export interface Assessment {
   kind: AssessmentKind;
   title: string;
   description: string;
-  yearGroup: YearGroup | "11plus";
+  yearGroup: YearGroup;
   courseId?: ID;
   topicIds: ID[];
   isRevision?: boolean;

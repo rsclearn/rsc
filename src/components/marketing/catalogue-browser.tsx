@@ -28,7 +28,7 @@ const YEARS = [
   { id: "3", label: "Year 3" },
   { id: "4", label: "Year 4" },
   { id: "5", label: "Year 5" },
-  { id: "11", label: "11+" },
+  { id: "6", label: "Year 6" },
 ];
 
 const TINT: Record<ProductType, string> = {
@@ -64,8 +64,7 @@ export function CatalogueBrowser({ items }: { items: CatalogueItem[] }) {
 
   const filtered = items.filter(({ product: p, years }) => {
     if (type !== "all" && p.type !== type) return false;
-    if (year === "11" && !(years.includes("11+") || p.type === "plan")) return false;
-    if (year !== "all" && year !== "11" && !p.yearGroups.includes(Number(year) as 3 | 4 | 5)) return false;
+    if (year !== "all" && !p.yearGroups.includes(Number(year) as 3 | 4 | 5 | 6)) return false;
     if (q.trim()) {
       const s = q.toLowerCase();
       if (!`${p.title} ${p.subtitle} ${p.description}`.toLowerCase().includes(s)) return false;

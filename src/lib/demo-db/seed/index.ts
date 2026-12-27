@@ -22,7 +22,7 @@ import { markAttempt } from "@/lib/services/marking";
 import { buildContent } from "./content";
 import { ACCOUNT_IDS } from "./account-ids";
 
-export const SCHEMA_VERSION = 8; // v8: accounts moved to the API (auth phase)
+export const SCHEMA_VERSION = 9; // v9: Year 6 SATs preparation replaces the old exam-prep course
 
 const DAY = 86_400_000;
 const ADMIN = ACCOUNT_IDS.admin;
@@ -39,12 +39,12 @@ export function buildSeed(nowMs = Date.now()): DemoDB {
   const allCourseIds = courses.map((c) => c.id);
   const allAssessIds = assessments.map((a) => a.id);
   const allWbIds = workbooks.map((w) => w.id);
-  const elevenAssess = assessments.filter((a) => a.courseId === "c-11plus").map((a) => a.id);
+  const satsAssess = assessments.filter((a) => a.courseId === "c-y6").map((a) => a.id);
   const products: Product[] = [
-    { id: "prod-monthly", slug: "monthly-plan", type: "plan", title: "Monthly Plan", subtitle: "Everything, month by month", description: "Every course, quiz, mock and workbook for Years 3 to 5 and the 11+. Cancel any time; access continues to the end of the month you paid for.", pricePence: 1999, vatIncluded: true, accessType: "subscription", interval: "month", extraChildPricePence: 999, childSeats: 1, unlocks: { courseIds: allCourseIds, assessmentIds: allAssessIds, workbookIds: allWbIds }, yearGroups: [3, 4, 5, 6], highlights: ["All four courses", "All quizzes and 3 timed 11+ mocks", "Every PDF workbook", "Weekly progress email"], status: "live", mostPopular: true, demoPrice: true },
+    { id: "prod-monthly", slug: "monthly-plan", type: "plan", title: "Monthly Plan", subtitle: "Everything, month by month", description: "Every course, quiz, mock paper and workbook for Years 3 to 6, including Year 6 SATs preparation. Cancel any time; access continues to the end of the month you paid for.", pricePence: 1999, vatIncluded: true, accessType: "subscription", interval: "month", extraChildPricePence: 999, childSeats: 1, unlocks: { courseIds: allCourseIds, assessmentIds: allAssessIds, workbookIds: allWbIds }, yearGroups: [3, 4, 5, 6], highlights: ["All four courses", "All quizzes and 3 timed SATs mock papers", "Every PDF workbook", "Weekly progress email"], status: "live", mostPopular: true, demoPrice: true },
     { id: "prod-annual", slug: "annual-plan", type: "plan", title: "Annual Plan", subtitle: "A full school year, best value", description: "Everything in the Monthly Plan for twelve months, paid once a year.", pricePence: 17900, vatIncluded: true, accessType: "subscription", interval: "year", extraChildPricePence: 8900, childSeats: 1, unlocks: { courseIds: allCourseIds, assessmentIds: allAssessIds, workbookIds: allWbIds }, yearGroups: [3, 4, 5, 6], highlights: ["Everything in Monthly", "Two months free compared with monthly", "One payment a year"], status: "live", demoPrice: true },
-    { id: "prod-course-11plus", slug: "11-plus-maths-made-easy", type: "course", title: "11+ Preparation", subtitle: "The complete 11+ maths course", description: "Seven strands of 11+ maths with short video lessons, topic quizzes and three timed mocks. Lifetime access.", pricePence: 3900, vatIncluded: true, accessType: "lifetime", childSeats: 1, unlocks: { courseIds: ["c-11plus"], assessmentIds: elevenAssess, workbookIds: [] }, yearGroups: [5, 6], highlights: ["22 short video lessons", "Topic quizzes with explanations", "3 timed mocks included", "Lifetime access"], status: "live", demoPrice: true },
-    { id: "prod-mock-pack", slug: "11-plus-mock-test-pack", type: "mock_pack", title: "11+ Mock Test Pack", subtitle: "3 timed mock exams", description: "Three timed 11+ maths mocks with autosave, resume after Wi-Fi drops, and a topic-by-topic breakdown.", pricePence: 1499, vatIncluded: true, accessType: "lifetime", childSeats: 1, unlocks: { courseIds: [], assessmentIds: ["a-mock-45", "a-mock-20", "a-mock-demo"], workbookIds: [] }, yearGroups: [5, 6], highlights: ["3 timed mocks", "Auto-marked in seconds", "Topic breakdown for parents"], status: "live", demoPrice: true },
+    { id: "prod-course-y6-sats", slug: "year-6-sats-preparation", type: "course", title: "Year 6 SATs Preparation", subtitle: "The complete SATs maths course", description: "Seven strands of Year 6 SATs maths with short video lessons, topic quizzes and three timed mock papers. Lifetime access.", pricePence: 3900, vatIncluded: true, accessType: "lifetime", childSeats: 1, unlocks: { courseIds: ["c-y6"], assessmentIds: satsAssess, workbookIds: [] }, yearGroups: [6], highlights: ["22 short video lessons", "Topic quizzes with explanations", "3 timed mocks included", "Lifetime access"], status: "live", demoPrice: true },
+    { id: "prod-mock-pack", slug: "year-6-sats-mock-pack", type: "mock_pack", title: "Year 6 SATs Mock Pack", subtitle: "3 timed mock papers", description: "Three timed SATs-style maths mock papers with autosave, resume after Wi-Fi drops, and a topic-by-topic breakdown.", pricePence: 1499, vatIncluded: true, accessType: "lifetime", childSeats: 1, unlocks: { courseIds: [], assessmentIds: ["a-mock-45", "a-mock-20", "a-mock-demo"], workbookIds: [] }, yearGroups: [6], highlights: ["3 timed mocks", "Auto-marked in seconds", "Topic breakdown for parents"], status: "live", demoPrice: true },
     ...workbooks.map<Product>((w) => ({
       id: `prod-${w.id}`,
       slug: w.id.replace(/^wb-/, "workbook-"),
@@ -57,13 +57,13 @@ export function buildSeed(nowMs = Date.now()): DemoDB {
       accessType: "lifetime",
       childSeats: 1,
       unlocks: { courseIds: [], assessmentIds: [], workbookIds: [w.id] },
-      yearGroups: w.yearGroup === "11plus" ? [5, 6] : [w.yearGroup],
+      yearGroups: [w.yearGroup],
       highlights: [`${w.pages}-page printable PDF`, "Answer page included", "Secure download link"],
       status: "live",
       demoPrice: true,
     })),
-    { id: "prod-bundle", slug: "11-plus-complete-bundle", type: "bundle", title: "11+ Complete Bundle", subtitle: "Course + 3 mocks + workbook", description: "The 11+ Preparation course, the Mock Test Pack and the 11+ Mixed Reasoning Workbook, together for less.", pricePence: 4900, vatIncluded: true, accessType: "lifetime", childSeats: 1, unlocks: { courseIds: ["c-11plus"], assessmentIds: elevenAssess, workbookIds: ["wb-11plus-reasoning"] }, yearGroups: [5, 6], highlights: ["Full 11+ course", "3 timed mocks", "11+ workbook", "Save £11.98 versus buying separately"], status: "live", demoPrice: true },
-    { id: "prod-y6-sats", slug: "year-6-sats-pack", type: "workbook", title: "Year 6 SATs Pack", subtitle: "Coming soon", description: "Draft product, not yet live.", pricePence: 999, vatIncluded: true, accessType: "fixed_days", fixedDays: 365, childSeats: 1, unlocks: { courseIds: [], assessmentIds: [], workbookIds: [] }, yearGroups: [6], highlights: [], status: "draft", demoPrice: true },
+    { id: "prod-bundle", slug: "year-6-sats-bundle", type: "bundle", title: "Year 6 SATs Bundle", subtitle: "Course + 3 mock papers + workbook", description: "The Year 6 SATs Preparation course, the SATs Mock Pack and the SATs Reasoning Workbook, together for less.", pricePence: 4900, vatIncluded: true, accessType: "lifetime", childSeats: 1, unlocks: { courseIds: ["c-y6"], assessmentIds: satsAssess, workbookIds: ["wb-y6-sats-reasoning"] }, yearGroups: [6], highlights: ["Full SATs course", "3 timed mock papers", "SATs workbook", "Save £11.98 versus buying separately"], status: "live", demoPrice: true },
+    { id: "prod-y6-english", slug: "year-6-english-revision-pack", type: "workbook", title: "Year 6 English Revision Pack", subtitle: "Coming soon", description: "Draft product, not yet live.", pricePence: 999, vatIncluded: true, accessType: "fixed_days", fixedDays: 365, childSeats: 1, unlocks: { courseIds: [], assessmentIds: [], workbookIds: [] }, yearGroups: [6], highlights: [], status: "draft", demoPrice: true },
   ];
 
   /* ---------------- Parents ---------------- */
@@ -182,7 +182,7 @@ export function buildSeed(nowMs = Date.now()): DemoDB {
   simulate(C.ayaan, "a-diag-y5", 59, ayaanAcc(0));
   simulate(C.ayaan, "a-quiz-y5-fractions-1", 9, () => 0.4);
   const lastAyaan = simulate(C.ayaan, "a-mock-20", 5, ayaanAcc(5));
-  simulate(C.ayaan, "a-quiz-11plus-algebra-1", 3, () => 0.9);
+  simulate(C.ayaan, "a-quiz-y6-algebra-1", 3, () => 0.9);
   // Zara: early progress
   simulate(C.zara, "a-diag-y3", 18, (t) => (t.includes("multiply") ? 0.5 : 0.75));
   simulate(C.zara, "a-quiz-y3-place-value-1", 10, () => 0.9);
@@ -192,9 +192,9 @@ export function buildSeed(nowMs = Date.now()): DemoDB {
   simulate(C.mia, "a-mock-45", 12, () => 0.7);
 
   // Recommendations from weak topics (Ayaan fractions)
-  const weak = lastAyaan.topicBreakdown?.find((t) => t.topicId === "t-11plus-fractions");
+  const weak = lastAyaan.topicBreakdown?.find((t) => t.topicId === "t-y6-fractions");
   if (weak && weak.pct < 60) {
-    const rule = content.revisionRules.find((r) => r.topicId === "t-11plus-fractions")!;
+    const rule = content.revisionRules.find((r) => r.topicId === "t-y6-fractions")!;
     recommendations.push({ id: "rec_ayaan_frac", childId: C.ayaan, topicId: rule.topicId, ruleId: rule.id, ruleVersion: 1, fromAttemptId: lastAyaan.id, lessonIds: rule.versions[0].lessonIds, assessmentIds: rule.versions[0].assessmentIds, createdAt: lastAyaan.submittedAt! });
   }
   const zDiag = attempts.find((a) => a.id.startsWith("att_ch-zara_a-diag-y3"));
@@ -211,14 +211,14 @@ export function buildSeed(nowMs = Date.now()): DemoDB {
       lessonProgress.push({ childId, lessonId: l.id, startedAt: iso(-startDaysAgo + i * 2), completedAt: done ? iso(-startDaysAgo + i * 2, 1) : undefined, positionSec: done ? 0 : 95 });
     });
   };
-  progressFor(C.ayaan, "c-11plus", 11, 50);
+  progressFor(C.ayaan, "c-y6", 11, 50);
   progressFor(C.ayaan, "c-y5", 5, 30);
   progressFor(C.zara, "c-y3", 6, 18);
   progressFor(C.leo, "c-y4", 4, 25);
 
   /* ---------------- Content: a couple of admin drafts not yet published ---------------- */
   const mkQ = (id: string, topicId: string, prompt: string, answer: number, explanation: string): Question => ({
-    id, yearGroup: topicId.includes("11plus") ? "11plus" : (Number(topicId.split("-")[1].slice(1)) as 3 | 4 | 5), topicId, type: "numeric", difficulty: 2, marks: 1, status: "draft", authorId: ADMIN, currentVersion: 1,
+    id, yearGroup: Number(topicId.split("-")[1].slice(1)) as 3 | 4 | 5 | 6, topicId, type: "numeric", difficulty: 2, marks: 1, status: "draft", authorId: ADMIN, currentVersion: 1,
     createdAt: iso(-4), versions: [{ version: 1, prompt, options: [], correct: [], numericAnswer: answer, tolerance: 0, explanation, editedBy: ADMIN, editedAt: iso(-4) }],
   });
   questions.push(
@@ -231,7 +231,7 @@ export function buildSeed(nowMs = Date.now()): DemoDB {
     { id: "em_1", template: "welcome", to: "sarah@rsc-academy.test", subject: "Welcome to Raising Successful Children", trigger: "Account verified", sentAt: iso(-62), data: { name: "Sarah" } },
     { id: "em_2", template: "payment_success", to: "sarah@rsc-academy.test", subject: "Payment received: Monthly Plan", trigger: "checkout.session.completed", sentAt: iso(-58), data: { name: "Sarah", product: "Monthly Plan (2 children)", amount: "£29.98" } },
     { id: "em_4", template: "payment_failed", to: "james@rsc-academy.test", subject: "Your payment didn't go through", trigger: "invoice.payment_failed", sentAt: iso(-3), data: { name: "James", amount: "£19.99", graceDays: "7" } },
-    { id: "em_5", template: "refund", to: "emma@rsc-academy.test", subject: "Your refund has been approved", trigger: "charge.refunded", sentAt: iso(-18), data: { name: "Emma", amount: "£14.99", product: "11+ Mock Test Pack" } },
+    { id: "em_5", template: "refund", to: "emma@rsc-academy.test", subject: "Your refund has been approved", trigger: "charge.refunded", sentAt: iso(-18), data: { name: "Emma", amount: "£14.99", product: "Year 6 SATs Mock Pack" } },
     { id: "em_7", template: "renewal_reminder", to: "sarah@rsc-academy.test", subject: "Your plan renews soon", trigger: "3 days before renewal", sentAt: iso(-1), data: { name: "Sarah", date: iso(2), amount: "£29.98" } },
   ];
   /* ---------------- Activity & audit ---------------- */
