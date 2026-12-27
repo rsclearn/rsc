@@ -1,6 +1,6 @@
 # Raising Successful Children Online Academy: clickable MVP prototype
 
-The MVP of **Raising Successful Children (RSC)**, the product built in the Raising Successful Children Online Academy project. It is a private, paid online academy for KS2 maths (Years 3 to 5) and 11+ maths, for UK families.
+The MVP of **Raising Successful Children (RSC)**, the product built in the Raising Successful Children Online Academy project. It is a private, paid online academy for Maths and English (Years 1 to 6) with Year 6 SATs preparation, for UK families.
 
 > **Moving from demo to production, module by module.** Authentication is real: accounts, passwords, PINs and sessions live in MongoDB behind the Next.js API (`src/app/api`, `src/server`). The other modules (purchases, learning, progress, content, email) still run on demo data in your browser (`localStorage`) until their phase. See `../ARCHITECTURE_STANDARDS.md` for how the code is organised.
 

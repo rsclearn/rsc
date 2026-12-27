@@ -26,7 +26,7 @@
 2. **Topic-level clarity for parents.** Scores by topic with Secure / Getting there / Needs practice (icon + text), the exact revision assigned, mock trend, and a parent-only weekly email, all in plain English.
 3. **Calm, encouraging child experience with zero distractions.** No ads, chat, leaderboards, streaks, points or badges. Big Lexend buttons, kind words, stars and a percentage only.
 4. **Child safety by design.** Nickname-only profiles, avatar + 4-digit PIN, family code for the child's own device, lockout after 5 tries, parent controls everything, no tracking on learner pages. Stated plainly on Home, About, FAQ and Privacy.
-5. **Real exam conditions for 11+ mocks.** Absolute deadline timer, autosave on every answer, offline queue and resume, auto-submit at time up. Demonstrated on Home with a live countdown and "Saved" indicator.
+5. **Real test conditions for SATs mock papers.** Absolute deadline timer, autosave on every answer, offline queue and resume, auto-submit at time up. Demonstrated on Home with a live countdown and "Saved" indicator.
 6. **Founder-led, teacher-approved content.** Every item is checked by a second person before going live; fixes create new versions and old results keep their answer key.
 
 Extra opportunities noted: honest social proof (pilot line rather than invented statistics), a free sample lesson with real marking as the lead magnet, and a per-child add-on that is cheaper than buying a second subscription.

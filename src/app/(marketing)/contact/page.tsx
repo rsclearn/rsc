@@ -7,7 +7,7 @@ import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: `Questions about plans, 11+ mocks or your account? Contact the ${siteConfig.name} team. We usually reply within one working day.`,
+  description: `Questions about plans, SATs mock papers or your account? Contact the ${siteConfig.name} team. We usually reply within one working day.`,
   alternates: { canonical: "/contact" },
 };
 

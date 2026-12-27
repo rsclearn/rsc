@@ -7,9 +7,9 @@ import { Blob } from "@/components/marketing/mockups";
 import { accessLabel, includedSummary, liveProducts, yearLabel } from "@/lib/marketing/catalogue";
 
 export const metadata: Metadata = {
-  title: "KS2 Maths Courses, 11+ Mock Tests & Workbooks",
+  title: "Maths and English Courses, SATs Mock Papers & Workbooks",
   description:
-    "Browse Year 3, 4 and 5 maths courses, 11+ maths mock test packs, printable KS2 maths workbooks, bundles and family plans. Buy exactly what your child needs.",
+    "Browse Maths and English courses for Years 1 to 6, Year 6 SATs mock papers, printable workbooks, bundles and family plans. Buy exactly what your child needs.",
   alternates: { canonical: "/courses" },
 };
 

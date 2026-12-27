@@ -180,10 +180,10 @@ const workbooks = [
     ],
   },
   {
-    file: "11-plus-mixed-reasoning.pdf",
-    title: "11+ Mixed Reasoning",
-    year: "11+ Maths - mixed exam-style practice",
-    intro: "Exam-style questions across number, algebra, ratio and geometry.",
+    file: "year-6-sats-reasoning.pdf",
+    title: "Year 6 SATs Reasoning",
+    year: "Year 6 Maths - SATs-style practice",
+    intro: "SATs-style questions across number, algebra, ratio and geometry.",
     questions: [
       { q: "What is 15% of 260?", a: "39", why: "10% = 26 and 5% = 13." },
       { q: "If 3n + 4 = 19, what is n?", a: "5", why: "3n = 15, so n = 5." },

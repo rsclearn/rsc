@@ -84,7 +84,7 @@ function Checkout() {
             ))}
             {unlocks.assessments > 0 && (
               <li className="flex gap-2">
-                <DrawnTick className="size-5 shrink-0" /> {unlocks.assessments} quizzes and tests{unlocks.mocks ? `, including ${unlocks.mocks} timed 11+ mocks` : ""}
+                <DrawnTick className="size-5 shrink-0" /> {unlocks.assessments} quizzes and tests{unlocks.mocks ? `, including ${unlocks.mocks} timed mock papers` : ""}
               </li>
             )}
             {unlocks.workbooks.map((w) => (

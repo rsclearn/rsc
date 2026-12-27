@@ -38,10 +38,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const FOR_WHOM: Record<string, string> = {
   plan: "Families who want everything: every year group, every quiz and mock, every workbook, for one child or more.",
-  course: "Year 5 children starting 11+ preparation who want structured lessons, then practice, then timed mocks.",
-  mock_pack: "Children already learning 11+ maths who want realistic timed practice and a clear breakdown of weak topics.",
+  course: "Children who want structured lessons, then practice, then a clear check of what they have learned.",
+  mock_pack: "Year 6 children preparing for the SATs who want realistic timed practice and a clear breakdown of weak topics.",
   workbook: "Children who like to practise on paper, or families who want to try us with one topic first.",
-  bundle: "Families focused on the 11+ who want the course, mocks and a workbook together for less.",
+  bundle: "Families preparing for the Year 6 SATs who want the course, mock papers and a workbook together for less.",
 };
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -57,7 +57,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const included: { icon: React.ReactNode; text: string }[] = [];
   if (inc.courses) included.push({ icon: <PlayCircle className="size-5" />, text: `${inc.courses} course${inc.courses > 1 ? "s" : ""}, ${inc.lessons} short video lessons with captions and transcripts` });
   if (inc.quizzes) included.push({ icon: <Check className="size-5" />, text: `${inc.quizzes} auto-marked quizzes and checks` });
-  if (inc.mocks) included.push({ icon: <Clock className="size-5" />, text: `${inc.mocks} timed 11+ mock exam${inc.mocks > 1 ? "s" : ""} with autosave and resume` });
+  if (inc.mocks) included.push({ icon: <Clock className="size-5" />, text: `${inc.mocks} timed SATs mock paper${inc.mocks > 1 ? "s" : ""} with autosave and resume` });
   inc.workbooks.forEach((w) => included.push({ icon: <FileText className="size-5" />, text: `${w.title} (${w.pages}-page printable PDF)` }));
   if (isPlan) included.push({ icon: <Users className="size-5" />, text: `Includes 1 child. Add more for ${formatGBP(p.extraChildPricePence ?? 0)} each per ${p.interval}` });
 

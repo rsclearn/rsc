@@ -70,12 +70,12 @@ describe("learner assessment engine", () => {
     const db = getDB();
     const out = evaluateRevision(
       { ...db, entitlements: [] },
-      { id: "x", childId: ACCOUNT_IDS.children.ayaan, topicBreakdown: [{ topicId: "t-11plus-fractions", pct: 10, awarded: 0, max: 1 }] },
+      { id: "x", childId: ACCOUNT_IDS.children.ayaan, topicBreakdown: [{ topicId: "t-y6-fractions", pct: 10, awarded: 0, max: 1 }] },
       Date.now(),
       () => "rec_x",
     );
     expect(out.recommendations).toHaveLength(0);
-    expect(out.lockedTopicIds).toEqual(["t-11plus-fractions"]);
+    expect(out.lockedTopicIds).toEqual(["t-y6-fractions"]);
   });
 
   it("reveal rules", () => {

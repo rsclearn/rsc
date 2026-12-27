@@ -22,7 +22,7 @@ import { ACCOUNT_IDS } from "./account-ids";
 export const SEED_EPOCH = "2026-09-01T09:00:00.000Z";
 const ADMIN = ACCOUNT_IDS.admin; // Phase 1: all content belongs to the single admin
 
-type CourseKey = "y3" | "y4" | "y5" | "11plus";
+type CourseKey = "y3" | "y4" | "y5" | "y6";
 
 interface LessonSpec {
   video?: { url: string; captions: string; transcript: string };
@@ -42,8 +42,8 @@ interface StrandSpec {
   topics: TopicSpec[];
 }
 
-/** UK National Curriculum strands (KS2) + 11+ course. */
-const MAP: Record<CourseKey, { title: string; year: YearGroup | "11plus"; colour: Course["colour"]; description: string; strands: StrandSpec[] }> = {
+/** UK National Curriculum strands (KS2), including Year 6 SATs preparation. */
+const MAP: Record<CourseKey, { title: string; year: YearGroup; colour: Course["colour"]; description: string; strands: StrandSpec[] }> = {
   y3: {
     title: "Year 3 Maths",
     year: 3,
@@ -84,19 +84,19 @@ const MAP: Record<CourseKey, { title: string; year: YearGroup | "11plus"; colour
       topics: st.modules.map((m) => ({ slug: m.slug, title: m.title, code: m.code, lessons: m.lessons })),
     })),
   },
-  "11plus": {
-    title: "11+ Preparation",
-    year: "11plus",
+  y6: {
+    title: "Year 6 SATs Preparation",
+    year: 6,
     colour: "primary",
-    description: "Mixed reasoning, word problems and exam technique for 11+ maths papers, with three timed mock exams.",
+    description: "Mixed reasoning, word problems and exam technique for the Year 6 SATs maths papers, with three timed mock papers.",
     strands: [
       { title: "Number", topics: [{ slug: "number", title: "Number and percentages", lessons: ["Mental maths shortcuts", "Percentages in one step", "LCM and HCF"] }] },
-      { title: "Fractions", topics: [{ slug: "fractions", title: "Fractions under exam conditions", lessons: ["Simplifying fast", "Adding unlike fractions", "Fraction word problems", "Revision: fractions made simple"] }] },
+      { title: "Fractions", topics: [{ slug: "fractions", title: "Fractions under test conditions", lessons: ["Simplifying fast", "Adding unlike fractions", "Fraction word problems", "Revision: fractions made simple"] }] },
       { title: "Algebra", topics: [{ slug: "algebra", title: "Algebra and sequences", lessons: ["Solving one-step equations", "Two-step equations", "Spotting sequences"] }] },
       { title: "Ratio and proportion", topics: [{ slug: "ratio", title: "Ratio and proportion", lessons: ["Sharing in a ratio", "Scaling recipes", "Best buys"] }] },
       { title: "Geometry", topics: [{ slug: "geometry", title: "Area, angles and shapes", lessons: ["Area of triangles", "Angles in polygons", "Compound shapes"] }] },
       { title: "Statistics", topics: [{ slug: "data", title: "Averages and data", lessons: ["Mean, median and mode", "Reading pie charts", "Data word problems"] }] },
-      { title: "Exam technique", topics: [{ slug: "word-problems", title: "Word problems and timing", lessons: ["Reading the question twice", "Time problems", "Checking your answers"] }] },
+      { title: "Test technique", topics: [{ slug: "word-problems", title: "Word problems and timing", lessons: ["Reading the question twice", "Time problems", "Checking your answers"] }] },
     ],
   },
 };
@@ -125,7 +125,7 @@ export function buildContent() {
     const courseId = `c-${key}`;
     const course: Course = {
       id: courseId,
-      slug: key === "11plus" ? "11-plus-maths-made-easy" : `year-${key.slice(1)}-maths`,
+      slug: key === "y6" ? "year-6-sats-preparation" : `year-${key.slice(1)}-maths`,
       title: spec.title,
       yearGroup: spec.year,
       subject: "Maths",
@@ -238,19 +238,19 @@ export function buildContent() {
     mk({ id: `a-rev-${t.id.slice(2)}`, kind: "quiz", title: `Revision: ${t.title}`, description: `A gentle revision quiz for ${t.title.toLowerCase()}.`, yearGroup: year, courseId: t.courseId, topicIds: [t.id], isRevision: true }, qs, quiz({ attemptLimit: 5 }));
   });
 
-  // Timed 11+ mocks
-  const elevenPlus = byCourse("11plus");
-  const elevenTopics = topics.filter((t) => t.courseId === "c-11plus").map((t) => t.id);
-  mk({ id: "a-mock-45", kind: "mock", title: "11+ Mock Exam A (45 minutes)", description: "A full-length timed paper in exam conditions.", yearGroup: "11plus", courseId: "c-11plus", topicIds: elevenTopics }, elevenPlus, quiz({ timeLimitMin: 45, attemptLimit: 2, reveal: "after_final_attempt", partialCredit: false }));
-  mk({ id: "a-mock-20", kind: "mock", title: "11+ Mock Exam B (20 minutes)", description: "A shorter timed paper to build speed.", yearGroup: "11plus", courseId: "c-11plus", topicIds: elevenTopics }, [...elevenPlus].reverse(), quiz({ timeLimitMin: 20, attemptLimit: 2, reveal: "after_submit", randomise: true }));
-  mk({ id: "a-mock-demo", kind: "mock", title: "Demo Mock (3 minutes)", description: "A 3-minute mock so you can see the timer, autosave and auto-submit quickly.", yearGroup: "11plus", courseId: "c-11plus", topicIds: elevenTopics }, elevenPlus.slice(0, 6), quiz({ timeLimitMin: 3, attemptLimit: 99, reveal: "after_submit" }));
+  // Timed Year 6 SATs mock papers
+  const satsQuestions = byCourse("y6");
+  const satsTopics = topics.filter((t) => t.courseId === "c-y6").map((t) => t.id);
+  mk({ id: "a-mock-45", kind: "mock", title: "SATs Mock Paper A (45 minutes)", description: "A full-length timed paper in test conditions.", yearGroup: 6, courseId: "c-y6", topicIds: satsTopics }, satsQuestions, quiz({ timeLimitMin: 45, attemptLimit: 2, reveal: "after_final_attempt", partialCredit: false }));
+  mk({ id: "a-mock-20", kind: "mock", title: "SATs Mock Paper B (20 minutes)", description: "A shorter timed paper to build speed.", yearGroup: 6, courseId: "c-y6", topicIds: satsTopics }, [...satsQuestions].reverse(), quiz({ timeLimitMin: 20, attemptLimit: 2, reveal: "after_submit", randomise: true }));
+  mk({ id: "a-mock-demo", kind: "mock", title: "Demo Mock (3 minutes)", description: "A 3-minute mock so you can see the timer, autosave and auto-submit quickly.", yearGroup: 6, courseId: "c-y6", topicIds: satsTopics }, satsQuestions.slice(0, 6), quiz({ timeLimitMin: 3, attemptLimit: 99, reveal: "after_submit" }));
 
   /* ---- Workbooks ---- */
   const workbooks: Workbook[] = [
     { id: "wb-y3-place-value", title: "Year 3 Place Value Workbook", yearGroup: 3, topicIds: ["t-y3-place-value"], fileUrl: "/demo/workbooks/year-3-place-value.pdf", pages: 3, sizeKb: 4 },
     { id: "wb-y4-times-tables", title: "Year 4 Times Tables Workbook", yearGroup: 4, topicIds: ["t-y4-multiply-divide"], fileUrl: "/demo/workbooks/year-4-times-tables.pdf", pages: 3, sizeKb: 4 },
     { id: "wb-y5-fractions", title: "Year 5 Fractions Workbook", yearGroup: 5, topicIds: ["t-y5-fractions"], fileUrl: "/demo/workbooks/year-5-fractions.pdf", pages: 3, sizeKb: 4 },
-    { id: "wb-11plus-reasoning", title: "11+ Mixed Reasoning Workbook", yearGroup: "11plus", topicIds: elevenTopics, fileUrl: "/demo/workbooks/11-plus-mixed-reasoning.pdf", pages: 3, sizeKb: 4 },
+    { id: "wb-y6-sats-reasoning", title: "Year 6 SATs Reasoning Workbook", yearGroup: 6, topicIds: satsTopics, fileUrl: "/demo/workbooks/year-6-sats-reasoning.pdf", pages: 3, sizeKb: 4 },
   ];
   // Link workbooks to first lesson of their main topic
   workbooks.forEach((w) => {

@@ -53,8 +53,8 @@ export function ProblemFix() {
 
 const SHELF: { type: ProductType; note: string }[] = [
   { type: "workbook", note: "just one topic" },
-  { type: "mock_pack", note: "3 timed mocks" },
-  { type: "course", note: "the full 11+ course" },
+  { type: "mock_pack", note: "3 SATs mock papers" },
+  { type: "course", note: "one full course" },
   { type: "bundle", note: "course + mocks + workbook" },
   { type: "plan", note: "everything, monthly" },
 ];

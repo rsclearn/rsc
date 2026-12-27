@@ -71,7 +71,7 @@ export function ForParents() {
                 <Avatar id="fox" size={44} />
                 <div>
                   <div className="font-display text-lg font-bold text-ink">Ayaan · Year 5</div>
-                  <div className="text-sm text-slate">Preparing for the 11+</div>
+                  <div className="text-sm text-slate">Getting ready for Year 6</div>
                 </div>
                 <div className="ml-auto flex divide-x divide-line text-right">
                   <div className="px-4">
@@ -151,11 +151,11 @@ export function MocksBand() {
         <MockCountdown />
         <div>
           <h2 id="mocks-title" className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-            11+ mocks that survive Wi-Fi drops.
+            SATs mock papers that survive Wi-Fi drops.
           </h2>
           <ol className="mt-6 space-y-4 text-lg text-white/85">
             <li>
-              <span className="mr-2 font-display font-bold text-sun">i.</span>The timer runs to a fixed finishing time, just like the real exam.
+              <span className="mr-2 font-display font-bold text-sun">i.</span>The timer runs to a fixed finishing time, just like the real test.
             </li>
             <li>
               <span className="mr-2 font-display font-bold text-sun">ii.</span>Every answer saves the moment it&apos;s chosen, even offline.
@@ -164,7 +164,7 @@ export function MocksBand() {
               <span className="mr-2 font-display font-bold text-sun">iii.</span>Refresh, lose signal, come back: pick up exactly where you left off.
             </li>
           </ol>
-          <Link href="/courses/11-plus-mock-test-pack" className={cn(buttonVariants({ variant: "coral", size: "lg" }), "mt-8")}>
+          <Link href="/courses/year-6-sats-mock-pack" className={cn(buttonVariants({ variant: "coral", size: "lg" }), "mt-8")}>
             See the mock pack <ArrowRight className="size-5" aria-hidden />
           </Link>
         </div>

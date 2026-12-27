@@ -120,7 +120,7 @@ function NewCourseDialog({ open, onOpenChange, onCreated }: { open: boolean; onO
               <option value="3">Year 3</option>
               <option value="4">Year 4</option>
               <option value="5">Year 5</option>
-              <option value="11plus">11+</option>
+              <option value="6">Year 6</option>
             </NativeSelect>
           </Field>
           <Field id="c-desc" label="Description">

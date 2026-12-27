@@ -85,8 +85,8 @@ export async function listMyAssessments() {
         topicTitles: a.topicIds.map((t) => db.topics.find((x) => x.id === t)?.title).filter((x): x is string => !!x),
       };
     });
-  const yearRank = (c: AssessmentCard) =>
-    c.assessment.yearGroup === child.yearGroup ? 0 : c.assessment.yearGroup === "11plus" ? 1 : 2;
+  // The child's own year group first
+  const yearRank = (c: AssessmentCard) => (c.assessment.yearGroup === child.yearGroup ? 0 : 1);
   cards.sort((a, b) => yearRank(a) - yearRank(b));
   return {
     child,

@@ -16,7 +16,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "Can I buy just one workbook instead of a subscription?",
-        a: "Yes. You can buy a single workbook, an 11+ mock pack, one course or a bundle. Single items are yours to keep (lifetime access unless the product says otherwise). A plan is only needed if you want everything.",
+        a: "Yes. You can buy a single workbook, a SATs mock pack, one course or a bundle. Single items are yours to keep (lifetime access unless the product says otherwise). A plan is only needed if you want everything.",
       },
       {
         q: "How does pricing work for more than one child?",
@@ -42,7 +42,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "Which year groups do you cover?",
-        a: "Maths for Years 3, 4 and 5, following the UK National Curriculum for KS2, plus an 11+ maths course with timed mock exams. English and other subjects are planned for later.",
+        a: "Maths and English for Years 1 to 6, following the National Curriculum for England, plus Year 6 SATs preparation with practice tests and timed mock papers.",
       },
       {
         q: "How are tests marked?",

@@ -81,9 +81,9 @@ export function includedSummary(p: Product) {
 }
 
 export function yearLabel(p: Product): string {
-  const ys = p.yearGroups.filter((y) => y <= 5);
-  if (p.type === "mock_pack" || p.slug.includes("11-plus")) return "Year 5 · 11+";
-  if (ys.length === 0) return "Year 6";
+  const ys = [...p.yearGroups].sort((a, b) => a - b);
+  if (p.type === "mock_pack" || p.slug.includes("sats")) return "Year 6 · SATs";
+  if (ys.length === 0) return "All years";
   if (ys.length === 1) return `Year ${ys[0]}`;
   return `Years ${ys[0]}–${ys[ys.length - 1]}`;
 }

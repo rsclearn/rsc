@@ -2,7 +2,7 @@
 
 ## Implemented
 - [x] `metadataBase` from `NEXT_PUBLIC_SITE_URL` (default `http://localhost:3000`), title template `%s | Raising Successful Children` (root layout).
-- [x] Unique title + description per public page, written for UK intent (e.g. "KS2 Maths Courses, 11+ Mock Tests & Workbooks", "Free Sample Maths Lesson").
+- [x] Unique title + description per public page, written for UK intent (e.g. "Maths and English Courses, SATs Mock Papers & Workbooks", "Free Sample Maths Lesson").
 - [x] Canonical URL on every public page (`alternates.canonical`).
 - [x] `lang="en-GB"`, Open Graph locale `en_GB`, Twitter `summary_large_image`.
 - [x] Dynamic branded Open Graph image (`src/app/opengraph-image.tsx`, next/og).

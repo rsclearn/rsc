@@ -54,7 +54,7 @@ function Quizzes() {
         <section aria-labelledby="mocks-h" className="relative -mx-5 overflow-hidden bg-ink px-5 py-10 text-white sm:-mx-8 sm:rounded-[2.5rem] sm:px-10">
           <div aria-hidden className="absolute -right-10 -top-16 size-60 rounded-full bg-primary/60" />
           <h2 id="mocks-h" className="relative flex items-center gap-3 text-3xl font-bold">
-            <Timer className="size-8 text-sun" aria-hidden /> Timed 11+ mocks
+            <Timer className="size-8 text-sun" aria-hidden /> Timed mock papers
           </h2>
           <p className="relative mt-1 text-lg text-white/75">Like the real exam. The timer keeps going even if you leave, and your answers are always saved.</p>
           <ul className="relative mt-6 flex flex-col divide-y divide-white/15">

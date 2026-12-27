@@ -30,7 +30,7 @@ import type { AdminDto } from "@/services/admin/auth/auth.types";
 /* =====================================================================
    Validation
    ===================================================================== */
-export const yearGroupValues = ["3", "4", "5", "11plus"] as const;
+export const yearGroupValues = ["3", "4", "5", "6"] as const;
 
 export const questionInputSchema = z
   .object({
@@ -70,7 +70,7 @@ export const questionInputSchema = z
 
 export type QuestionInput = z.input<typeof questionInputSchema>;
 
-const toYear = (y: string): YearGroup | "11plus" => (y === "11plus" ? "11plus" : (Number(y) as YearGroup));
+const toYear = (y: string): YearGroup => Number(y) as YearGroup;
 
 /* =====================================================================
    Helpers
