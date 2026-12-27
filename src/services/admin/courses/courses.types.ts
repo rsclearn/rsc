@@ -72,7 +72,8 @@ export interface LessonDto {
   durationMin: number;
   delivery: LessonDelivery;
   videoCodes: string[];
-  videoUrl: string;
+  /** Path of the video inside the media folder. */
+  videoKey: string;
   /** True while the lesson still plays the shared placeholder video. */
   isPlaceholderVideo: boolean;
   script: string;
@@ -100,8 +101,15 @@ export interface CourseTreeResponse {
 }
 
 /** The lesson with its place in the course, for the editor's breadcrumbs and move menu. */
+export interface SignedVideoDto {
+  url: string;
+  expiresAt: string;
+}
+
 export interface LessonDetailResponse {
   lesson: LessonDto;
+  /** Short-lived signed link to preview the lesson's video. */
+  video: SignedVideoDto;
   course: CourseDto;
   strands: StrandDto[];
   topics: TopicDto[];

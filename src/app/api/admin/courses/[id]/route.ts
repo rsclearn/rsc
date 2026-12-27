@@ -28,7 +28,7 @@ export const GET = handle(async (_req: NextRequest, ctx: Ctx) => {
     Topic.find({ courseId: course._id }).sort({ order: 1 }).lean(),
     Lesson.find({ courseId: course._id })
       .sort({ order: 1 })
-      .select("code topicId title order durationMin approved videoUrl videoCodes")
+      .select("code topicId title order durationMin approved videoKey videoCodes")
       .lean(),
   ]);
   return ok({

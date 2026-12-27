@@ -176,3 +176,17 @@ export const courseTint: Record<string, { bg: string; soft: string; text: string
   sun: { bg: "bg-sun", soft: "bg-sun-soft", text: "text-amber-text" },
   primary: { bg: "bg-primary", soft: "bg-primary-soft", text: "text-primary" },
 };
+
+/** Course colours from the database (hex) → the kid colour themes above. Unknown colours take turns. */
+const HEX_TINT: Record<string, keyof typeof courseTint> = {
+  "#3b38c4": "primary",
+  "#e8604c": "coral",
+  "#2f9e6e": "mint",
+  "#f2b632": "sun",
+  "#1f8fc7": "sky",
+  "#7b5cd6": "primary",
+};
+const ROTATION: (keyof typeof courseTint)[] = ["primary", "coral", "mint", "sky", "sun"];
+export function courseTintFor(colour: string, index = 0) {
+  return courseTint[colour] ?? courseTint[HEX_TINT[colour?.toLowerCase()] ?? ROTATION[index % ROTATION.length]];
+}

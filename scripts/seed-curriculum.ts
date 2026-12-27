@@ -15,7 +15,7 @@
  */
 import mongoose, { type Types } from "mongoose";
 import { connectDB } from "@/server/db";
-import { COURSE_COLOURS } from "@/config/curriculum";
+import { COURSE_COLOURS, PLACEHOLDER_VIDEO_KEY } from "@/config/curriculum";
 import { courseCreateSchema, lessonCreateSchema, lessonUpdateSchema, strandCreateSchema, topicCreateSchema } from "@/forms/admin/course.form";
 import { Course } from "@/server/models/course.model";
 import { Lesson } from "@/server/models/lesson.model";
@@ -142,6 +142,13 @@ async function main() {
     `\nCreated: ${created.courses} courses, ${created.strands} strands, ${created.topics} topics, ${created.lessons} lessons` +
       (FORCE ? `; updated ${created.updatedLessons} lessons` : ""),
   );
+  // Lessons created before videos moved to S3 had a local placeholder URL: point them at the S3 placeholder.
+  const moved = await Lesson.updateMany(
+    { $or: [{ videoKey: { $exists: false } }, { videoKey: "" }] },
+    { $set: { videoKey: PLACEHOLDER_VIDEO_KEY }, $unset: { videoUrl: 1 } },
+    { strict: false },
+  );
+  if (moved.modifiedCount) console.log(`Video placeholder set on ${moved.modifiedCount} existing lessons`);
   await verify(plans);
   console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s`);
 }

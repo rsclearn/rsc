@@ -308,7 +308,7 @@ function LessonEditor({ data }: { data: LessonDetailResponse }) {
             <h2 id="video-title" className="font-display text-lg font-bold text-ink">
               Video
             </h2>
-            <video src={lesson.videoUrl} controls preload="metadata" className="mt-3 aspect-video w-full rounded-lg bg-ink" />
+            <video src={data.video.url} controls controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} preload="metadata" className="mt-3 aspect-video w-full rounded-lg bg-ink" />
             {lesson.isPlaceholderVideo && (
               <p className="mt-2 flex gap-2 text-sm text-slate">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> Placeholder video. The lesson&apos;s own recording replaces it when it is ready.

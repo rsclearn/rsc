@@ -9,6 +9,8 @@ import { requireAdmin } from "@/server/lib/guards";
 import { AppError, fieldConflict, handle, isDuplicateKey, noContent, notFound, ok, readBody } from "@/server/lib/http";
 import { nextOrder, toCourseDto, toLessonDto, toStrandDto, toTopicDto } from "@/server/lib/curriculum";
 import { sanitizeRichText } from "@/server/lib/sanitize";
+import { signMediaUrl } from "@/server/lib/media";
+import { PLACEHOLDER_VIDEO_KEY } from "@/config/curriculum";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -30,7 +32,13 @@ export const GET = handle(async (_req: NextRequest, ctx: Ctx) => {
     Topic.find({ courseId: lesson.courseId }).sort({ order: 1 }).lean(),
   ]);
   if (!course) throw notFound("Course not found.");
-  return ok({ lesson: toLessonDto(lesson), course: toCourseDto(course), strands: strands.map(toStrandDto), topics: topics.map(toTopicDto) });
+  return ok({
+    lesson: toLessonDto(lesson),
+    video: signMediaUrl(lesson.videoKey || PLACEHOLDER_VIDEO_KEY),
+    course: toCourseDto(course),
+    strands: strands.map(toStrandDto),
+    topics: topics.map(toTopicDto),
+  });
 });
 
 /** Edit any field. Approval is changed only through /approval. */
