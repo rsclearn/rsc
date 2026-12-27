@@ -1,6 +1,8 @@
 "use client";
 /**
- * Content management (Phase 1, admin only). Draft → Published. No review step, no version history UI.
+ * Question bank and quizzes (Phase 1, admin only, TEMP: demo data until the quiz engine moves to the API).
+ * Courses, strands, topics and lessons are NOT here: they use the admin API (src/services/admin/courses).
+ * Draft → Published. No review step, no version history UI.
  * - The admin creates content as a draft and publishes it in one click, or edits live content directly.
  * - Editing a PUBLISHED question or quiz keeps an internal answer-key snapshot so that results
  *   children already have stay marked against the answers they saw. This is never shown as "versions".
@@ -12,7 +14,6 @@ import type {
   AssessmentSettings,
   AssessmentKind,
   ContentKind,
-  Course,
   DemoDB,
   Question,
   QuestionType,
@@ -311,206 +312,10 @@ function publishItem(db: DemoDB, kind: ContentKind, itemId: string) {
     if (!a) throw new ServiceError("Quiz not found.", "not_found");
     a.publishedVersion = a.currentVersion;
     a.status = "published";
-  } else if (kind === "lesson") {
-    const l = db.lessons.find((x) => x.id === itemId);
-    if (!l) throw new ServiceError("Lesson not found.", "not_found");
-    l.status = "published";
   } else {
-    const c = db.courses.find((x) => x.id === itemId);
-    if (!c) throw new ServiceError("Course not found.", "not_found");
-    c.status = "published";
+    // Courses and lessons are managed through the admin API (/api/admin/courses, /api/admin/lessons).
+    throw new ServiceError("Courses and lessons are approved in Courses & Lessons.", "invalid");
   }
-}
-
-/* =====================================================================
-   Courses, strands, topics, lessons
-   ===================================================================== */
-export async function getCourseTree() {
-  await latency();
-  me();
-  const db = getDB();
-  return db.courses.map((c) => ({
-    course: c,
-    strands: db.strands
-      .filter((s) => s.courseId === c.id)
-      .sort((a, b) => a.order - b.order)
-      .map((s) => ({
-        strand: s,
-        topics: db.topics
-          .filter((t) => t.strandId === s.id)
-          .sort((a, b) => a.order - b.order)
-          .map((t) => ({
-            topic: t,
-            lessons: db.lessons.filter((l) => l.topicId === t.id).sort((a, b) => a.order - b.order),
-          })),
-      })),
-  }));
-}
-
-export async function createCourse(input: { title: string; yearGroup: string; description: string }) {
-  await latency();
-  const u = me();
-  if (input.title.trim().length < 3) throw new ServiceError("Give the course a title.", "invalid");
-  const id = uid("c");
-  mutateDB((db) => {
-    const course: Course = {
-      id,
-      slug: input.title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      title: input.title.trim(),
-      yearGroup: toYear(input.yearGroup),
-      subject: "Maths",
-      description: input.description.trim(),
-      colour: "sky",
-      strandIds: [],
-      status: "draft",
-      authorId: u.id,
-    };
-    db.courses.push(course);
-    writeAudit(db, "content.create", `Course ${course.title}`);
-  });
-  return id;
-}
-
-export async function createStrand(courseId: string, title: string) {
-  await latency();
-  me();
-  if (title.trim().length < 2) throw new ServiceError("Give the strand a title.", "invalid");
-  const id = uid("s");
-  mutateDB((db) => {
-    const c = db.courses.find((x) => x.id === courseId);
-    if (!c) throw new ServiceError("Course not found.", "not_found");
-    const order = db.strands.filter((s) => s.courseId === courseId).length;
-    db.strands.push({ id, courseId, title: title.trim(), order, topicIds: [] });
-    c.strandIds.push(id);
-    writeAudit(db, "content.create", `Strand ${title.trim()}`, c.title);
-  });
-  return id;
-}
-
-export async function createTopic(strandId: string, title: string) {
-  await latency();
-  me();
-  if (title.trim().length < 2) throw new ServiceError("Give the topic a title.", "invalid");
-  const id = uid("t");
-  mutateDB((db) => {
-    const s = db.strands.find((x) => x.id === strandId);
-    if (!s) throw new ServiceError("Strand not found.", "not_found");
-    const order = db.topics.filter((t) => t.strandId === strandId).length;
-    db.topics.push({ id, strandId, courseId: s.courseId, title: title.trim(), slug: title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"), order, lessonIds: [] });
-    s.topicIds.push(id);
-    writeAudit(db, "content.create", `Topic ${title.trim()}`);
-  });
-  return id;
-}
-
-export async function createLesson(topicId: string, title: string) {
-  await latency();
-  const u = me();
-  if (title.trim().length < 3) throw new ServiceError("Give the lesson a title.", "invalid");
-  const id = uid("l");
-  mutateDB((db) => {
-    const t = db.topics.find((x) => x.id === topicId);
-    if (!t) throw new ServiceError("Topic not found.", "not_found");
-    const order = db.lessons.filter((l) => l.topicId === topicId).length;
-    db.lessons.push({
-      id,
-      topicId,
-      courseId: t.courseId,
-      title: title.trim(),
-      summary: "",
-      durationMin: 5,
-      order,
-      videoUrl: "",
-      captionsUrl: "",
-      transcript: "",
-      status: "draft",
-      version: 1,
-      authorId: u.id,
-    });
-    t.lessonIds.push(id);
-    writeAudit(db, "content.create", `Lesson ${title.trim()}`);
-  });
-  return id;
-}
-
-/** Reorder siblings. `orderedIds` is the full new order. */
-export async function reorder(kind: "strand" | "topic" | "lesson", parentId: string, orderedIds: string[]) {
-  await latency(80, 160);
-  me();
-  mutateDB((db) => {
-    const list = kind === "strand" ? db.strands : kind === "topic" ? db.topics : db.lessons;
-    orderedIds.forEach((id, i) => {
-      const it = (list as { id: string; order: number }[]).find((x) => x.id === id);
-      if (it) it.order = i;
-    });
-    if (kind === "strand") {
-      const c = db.courses.find((x) => x.id === parentId);
-      if (c) c.strandIds = [...orderedIds];
-    } else if (kind === "topic") {
-      const s = db.strands.find((x) => x.id === parentId);
-      if (s) s.topicIds = [...orderedIds];
-    } else {
-      const t = db.topics.find((x) => x.id === parentId);
-      if (t) t.lessonIds = [...orderedIds];
-    }
-    writeAudit(db, "content.reorder", `${kind} order`, parentId);
-  });
-}
-
-export async function getLesson(id: string) {
-  await latency();
-  me();
-  const db = getDB();
-  const lesson = db.lessons.find((x) => x.id === id);
-  if (!lesson) throw new ServiceError("Lesson not found.", "not_found");
-  const topic = db.topics.find((t) => t.id === lesson.topicId);
-  const course = db.courses.find((c) => c.id === lesson.courseId);
-  return { lesson, topic, course, workbooks: db.workbooks };
-}
-
-export const lessonInputSchema = z.object({
-  title: z.string().trim().min(3, "Title is required"),
-  summary: z.string().trim().min(10, "Add a short summary (10+ characters)"),
-  durationMin: z.coerce.number().int().min(1, "At least 1 minute").max(60, "Keep lessons under 60 minutes"),
-  transcript: z.string().trim().min(10, "Add a transcript (needed for accessibility)"),
-  videoUrl: z.string().min(1, "Upload a video"),
-  captionsUrl: z.string().min(1, "Upload a captions (.vtt) file"),
-  workbookId: z.string().optional(),
-  objective: z.string().trim().max(200, "Keep the objective short").optional(),
-  content: z.string().max(40_000, "Lesson content is too long").optional(),
-});
-export type LessonInput = z.input<typeof lessonInputSchema>;
-
-/** Lessons are edited in place. Changes to a live lesson are live as soon as they are saved. */
-export async function updateLesson(id: string, input: LessonInput) {
-  await latency();
-  me();
-  const r = lessonInputSchema.safeParse(input);
-  if (!r.success) throw new ServiceError(r.error.issues[0]?.message ?? "Please fix the form.", "invalid");
-  const data = r.data;
-  mutateDB((db) => {
-    const l = db.lessons.find((x) => x.id === id);
-    if (!l) throw new ServiceError("Lesson not found.", "not_found");
-    Object.assign(l, { ...data, workbookId: data.workbookId || undefined });
-    if (l.status === "published") l.version += 1;
-    writeAudit(db, "content.edit", `Lesson ${id}`);
-  });
-}
-
-/* ---- Upload validation (demo: nothing is uploaded anywhere) ---- */
-export const UPLOAD_RULES = {
-  video: { exts: [".mp4"], mimes: ["video/mp4"], maxBytes: 500 * 1024 * 1024, label: "MP4 video, up to 500 MB" },
-  captions: { exts: [".vtt"], mimes: ["text/vtt", ""], maxBytes: 1 * 1024 * 1024, label: "WebVTT captions (.vtt), up to 1 MB" },
-  pdf: { exts: [".pdf"], mimes: ["application/pdf"], maxBytes: 20 * 1024 * 1024, label: "PDF, up to 20 MB" },
-} as const;
-
-export function validateUpload(kind: keyof typeof UPLOAD_RULES, file: { name: string; size: number; type: string }): string | null {
-  const rule = UPLOAD_RULES[kind];
-  const name = file.name.toLowerCase();
-  if (!rule.exts.some((e) => name.endsWith(e))) return `“${file.name}” is not allowed. Expected: ${rule.label}.`;
-  if (file.size > rule.maxBytes) return `“${file.name}” is ${(file.size / 1024 / 1024).toFixed(1)} MB. Maximum is ${Math.round(rule.maxBytes / 1024 / 1024)} MB.`;
-  if (file.size === 0) return `“${file.name}” is empty.`;
-  return null;
 }
 
 /* =====================================================================

@@ -22,6 +22,8 @@ export const unauthorised = (message = "Please sign in.") => new AppError(401, "
 export const invalidCredentials = (message: string, details?: Record<string, unknown>) =>
   new AppError(401, "invalid_credentials", message, details);
 export const notFound = (message = "Not found.") => new AppError(404, "not_found", message);
+/** 409 tied to one form field (e.g. a code that is already used): shown next to that field. */
+export const fieldConflict = (field: string, message: string) => new AppError(409, "conflict", message, { fields: { [field]: message } });
 
 /** MongoDB duplicate key error (a unique index was violated). */
 export function isDuplicateKey(error: unknown): boolean {
@@ -37,9 +39,17 @@ export function noContent() {
 }
 
 export function errorResponse(error: AppError) {
-  const retryAfter = error.details?.retryAfter;
+  const { fields, ...details } = error.details ?? {};
+  const retryAfter = details.retryAfter;
   return NextResponse.json(
-    { error: { code: error.code, message: error.message, ...(error.details ? { details: error.details } : {}) } },
+    {
+      error: {
+        code: error.code,
+        message: error.message,
+        ...(fields ? { fields } : {}),
+        ...(Object.keys(details).length ? { details } : {}),
+      },
+    },
     { status: error.status, headers: typeof retryAfter === "number" ? { "Retry-After": String(retryAfter) } : undefined },
   );
 }

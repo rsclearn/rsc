@@ -3,6 +3,7 @@
  *
  *   npm run db:seed                 → creates the admin account (from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD)
  *   npm run db:seed -- --families   → also creates the development families (password: SEED_FAMILY_PASSWORD)
+ *   npm run db:seed:curriculum      → the 12 courses and 709 lessons, through the admin API (see seed-curriculum.ts)
  *
  * Safe to run again: existing records are kept and passwords are never overwritten.
  * Never run with --families against production.
@@ -11,11 +12,15 @@ import mongoose from "mongoose";
 import { connectDB } from "@/server/db";
 import { Admin } from "@/server/models/admin.model";
 import { Child } from "@/server/models/child.model";
+import { Course } from "@/server/models/course.model";
 import { DataRequest } from "@/server/models/data-request.model";
+import { Lesson } from "@/server/models/lesson.model";
 import { LoginActivity } from "@/server/models/login-activity.model";
 import { Parent } from "@/server/models/parent.model";
 import { RateLimit } from "@/server/models/rate-limit.model";
 import { Session } from "@/server/models/session.model";
+import { Strand } from "@/server/models/strand.model";
+import { Topic } from "@/server/models/topic.model";
 import { hashSecret } from "@/server/lib/password";
 import { POLICY_VERSIONS, type AVATAR_IDS, type YEAR_GROUPS } from "@/config/accounts";
 import { ACCOUNT_IDS } from "@/lib/demo-db/seed/account-ids";
@@ -131,7 +136,7 @@ async function seedFamilies() {
 async function main() {
   await connectDB();
   // Create the indexes the app relies on (unique emails, TTL expiry, ...).
-  for (const model of [Admin, Parent, Child, Session, LoginActivity, RateLimit, DataRequest]) await model.syncIndexes();
+  for (const model of [Admin, Parent, Child, Session, LoginActivity, RateLimit, DataRequest, Course, Strand, Topic, Lesson]) await model.syncIndexes();
 
   await seedAdmin();
   if (process.argv.includes("--families")) await seedFamilies();
