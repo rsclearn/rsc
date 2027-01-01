@@ -74,6 +74,20 @@ export function clientIp(req: NextRequest): string {
   return forwarded?.at(-1) || req.headers.get("x-real-ip") || "unknown";
 }
 
+/**
+ * The site address the user is on (for links back from Stripe). Uses the request's Origin, which
+ * handle() has already checked matches our own host, so it can't point somewhere else.
+ */
+export function appOrigin(req: NextRequest, fallback: string): string {
+  const origin = req.headers.get("origin");
+  try {
+    if (origin && new URL(origin).host === req.headers.get("host")) return origin.replace(/\/$/, "");
+  } catch {
+    /* fall back */
+  }
+  return fallback;
+}
+
 export function userAgent(req: NextRequest): string {
   return (req.headers.get("user-agent") ?? "").slice(0, 300);
 }

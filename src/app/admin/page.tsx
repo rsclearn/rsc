@@ -2,122 +2,78 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useService } from "@/lib/hooks";
-import { getReport } from "@/lib/services/reports";
-import { listOrders } from "@/lib/services/admin";
-import { Badge, ErrorState, Figure, FigureRow, Select, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
-import { MultiLine, RevenueArea } from "@/components/admin/lazy-charts";
-import { OrderStatusBadge } from "@/components/admin/common";
-import { formatGBP } from "@/lib/utils";
+import { ErrorState, Figure, FigureRow, PageHeader, PageSkeleton, SectionTitle, Select } from "@/components/ui";
+import { PaymentStatusBadge } from "@/components/admin/billing-badges";
+import { formatPence } from "@/config/billing";
+import { adminBillingService } from "@/services/admin/billing/billing.service";
+import { useApiData } from "@/lib/use-api";
+import { formatDate } from "@/lib/utils";
 
 export default function AdminDashboard() {
-  const [range, setRange] = React.useState(56);
-  const report = useService(() => getReport(range), [range]);
-  const orders = useService(listOrders);
+  const [days, setDays] = React.useState(28);
+  const { data: o, error, loading, reload } = useApiData(() => adminBillingService.overview(days), [days]);
 
-  if (report.error) return <ErrorState error={report.error} onRetry={report.reload} />;
-  if (report.loading || !report.data) return <PageSkeleton rows={6} />;
-  const r = report.data;
+  if (error) return <ErrorState error={error} onRetry={reload} />;
+  if (loading || !o) return <PageSkeleton rows={6} />;
+  const paying = o.subscriptions.active + o.subscriptions.grace;
 
   return (
     <>
       <PageHeader
         eyebrow="Admin Console"
         title="Dashboard"
-        description="Accounts, subscriptions and revenue at a glance. All figures are demo data."
+        description="Families, plans and payments at a glance."
         actions={
-          <Select aria-label="Date range" value={range} onChange={(e) => setRange(Number(e.target.value))} className="h-10 w-auto">
+          <Select aria-label="Date range" value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-10 w-auto">
+            <option value={7}>Last 7 days</option>
             <option value={28}>Last 4 weeks</option>
-            <option value={56}>Last 8 weeks</option>
             <option value={91}>Last 13 weeks</option>
+            <option value={365}>Last 12 months</option>
           </Select>
         }
       />
 
       <FigureRow className="mb-6">
-        <Figure label="Parent accounts" value={r.totals.parents} hint="buy the plan" />
-        <Figure label="Learners" value={r.totals.learners} hint="children using it" />
-        <Figure label="Subscribers" value={r.totals.subscribers} hint="parents with a plan" tone="good" />
+        <Figure label="Parent accounts" value={o.parents} hint={`${o.signups} new in range`} />
+        <Figure label="Learners" value={o.learners} hint="children" />
+        <Figure label="Paying plans" value={paying} hint={`${o.subscriptions.trial} on a free trial`} tone="good" />
+        <Figure label="Monthly recurring" value={formatPence(o.mrrPence)} hint="yearly plans counted per month" />
       </FigureRow>
 
       <FigureRow className="mb-10">
-        <Figure label="Revenue" value={formatGBP(r.totals.revenuePence)} hint={r.totals.refundedPence ? `${formatGBP(r.totals.refundedPence)} refunded` : "incl. VAT"} />
-        <Figure label="New sign-ups" value={r.totals.signups} hint="parents" />
-        <Figure label="Active subscriptions" value={r.totals.activeSubs} hint={`${r.totals.graceSubs} in grace period`} tone="good" />
-        <Figure label="Failed payments" value={r.totals.failedPayments} tone={r.totals.failedPayments ? "warn" : "default"} hint="in range" />
+        <Figure label="Revenue" value={formatPence(o.revenuePence)} hint={o.refundedPence ? `${formatPence(o.refundedPence)} refunded` : "paid in range"} />
+        <Figure label="Payment problems" value={o.subscriptions.grace + o.subscriptions.paused} hint={`${o.subscriptions.grace} in grace · ${o.subscriptions.paused} paused`} tone={o.subscriptions.grace + o.subscriptions.paused ? "warn" : "default"} />
+        <Figure label="Failed payments" value={o.failedPayments} hint="first failures in range" tone={o.failedPayments ? "warn" : "default"} />
+        <Figure label="Cancelling" value={o.subscriptions.cancelling} hint="end at period end" />
       </FigureRow>
 
-      <div className="grid gap-10 xl:grid-cols-5">
-        <section className="xl:col-span-3" aria-labelledby="rev-h">
-          <SectionTitle>
-            <span id="rev-h">Revenue by week</span>
-          </SectionTitle>
-          <RevenueArea data={r.series} />
-        </section>
-        <section className="xl:col-span-2" aria-labelledby="growth-h">
-          <SectionTitle>
-            <span id="growth-h">Sign-ups and learning activity</span>
-          </SectionTitle>
-          <MultiLine
-            label="Sign-ups, quiz attempts and lessons completed per week"
-            data={r.series}
-            lines={[
-              { key: "signups", name: "Sign-ups", color: "#FF7A59" },
-              { key: "attempts", name: "Quiz attempts", color: "#3D3BBE" },
-              { key: "lessons", name: "Lessons done", color: "#0F7F5C" },
-            ]}
-          />
-        </section>
-      </div>
-
-      <div className="mt-12 grid gap-10 lg:grid-cols-2">
-        <section aria-labelledby="orders-h">
-          <SectionTitle
-            action={
-              <Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
-                All orders <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            }
-          >
-            <span id="orders-h">Latest orders</span>
-          </SectionTitle>
+      <section aria-labelledby="pay-h">
+        <SectionTitle
+          action={
+            <Link href="/admin/payments" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+              All payments <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          }
+        >
+          <span id="pay-h">Latest payments</span>
+        </SectionTitle>
+        {o.recentPayments.length === 0 ? (
+          <p className="py-4 text-slate">No payments yet.</p>
+        ) : (
           <ul className="divide-y divide-line">
-            {(orders.data ?? []).slice(0, 6).map((o) => (
-              <li key={o.id}>
-                <Link href={`/admin/orders/${o.id}`} className="flex items-center gap-3 py-2.5 hover:text-primary">
-                  <span className="w-24 shrink-0 font-mono text-xs text-slate">{o.number}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm">
-                    <span className="font-semibold">{o.parentName}</span> · {o.productTitle}
-                  </span>
-                  <span className="tabular text-sm">{formatGBP(o.amountPence)}</span>
-                  <OrderStatusBadge status={o.status} />
+            {o.recentPayments.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                <Link href={`/admin/parents/${p.parentId}`} className="flex-1 font-semibold text-ink hover:text-primary hover:underline">
+                  {p.parentName}
                 </Link>
+                <span className="text-slate">{formatDate(p.paidAt ?? p.createdAt)}</span>
+                <span className="font-semibold tabular">{formatPence(p.amountPence)}</span>
+                <PaymentStatusBadge amountPence={p.amountPence} status={p.status} refunded={p.amountRefundedPence > 0 && p.amountRefundedPence >= p.amountPence} />
               </li>
             ))}
           </ul>
-        </section>
-        <section aria-labelledby="content-h">
-          <SectionTitle
-            action={
-              <Link href="/admin/courses" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
-                Courses <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            }
-          >
-            <span id="content-h">Content</span>
-          </SectionTitle>
-          {r.totals.draftContent > 0 ? (
-            <p className="text-sm text-slate">
-              <Badge tone="info">{r.totals.draftContent}</Badge> content item{r.totals.draftContent === 1 ? "" : "s"} saved as draft, not yet published.{" "}
-              <Link href="/admin/questions?status=draft" className="font-semibold text-primary hover:underline">
-                Open drafts
-              </Link>
-            </p>
-          ) : (
-            <p className="text-sm text-slate">Everything is published.</p>
-          )}
-        </section>
-      </div>
+        )}
+      </section>
     </>
   );
 }

@@ -14,7 +14,8 @@ export const siteConfig = {
   description:
     "An online learning platform that helps primary-age children build core skills, grow in confidence and prepare for secondary school.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  demoMode: (process.env.NEXT_PUBLIC_DEMO_MODE ?? "true") === "true",
+  /** TEMP: off by default. Only the demo quiz player still reads it (its offline test button), until quizzes move to the database. */
+  demoMode: process.env.NEXT_PUBLIC_DEMO_MODE === "true",
   supportEmail: "support@example.com", // placeholder — see docs/OPEN_ITEMS.md
   safeguardingContact: "safeguarding@example.com", // placeholder
   pilotLine: "Pilot with families starting December 2026",

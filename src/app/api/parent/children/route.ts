@@ -8,8 +8,7 @@ import { requireParent } from "@/server/lib/guards";
 import { AppError, handle, ok, readBody, unauthorised } from "@/server/lib/http";
 import { toActivityDto, toChildDto } from "@/server/lib/mappers";
 import { hashSecret } from "@/server/lib/password";
-
-const MAX_CHILDREN_PER_FAMILY = 10;
+import { familyChildLimit } from "@/server/lib/billing";
 
 /** The signed-in parent's children, family code and recent child login activity. */
 export const GET = handle(async () => {
@@ -32,8 +31,11 @@ export const POST = handle(async (req: NextRequest) => {
   const { parentId } = await requireParent();
   const input = await readBody(req, createChildSchema);
 
-  if ((await Child.countDocuments({ parentId })) >= MAX_CHILDREN_PER_FAMILY) {
-    throw new AppError(409, "too_many_children", `A family account can have up to ${MAX_CHILDREN_PER_FAMILY} children.`);
+  // The Family plan covers up to N children (admin setting), so the account stops at N too: this keeps
+  // one plan from being shared between families.
+  const limit = await familyChildLimit();
+  if ((await Child.countDocuments({ parentId })) >= limit) {
+    throw new AppError(409, "too_many_children", `Your account can have up to ${limit} children. Please contact our support team if you need to add another child.`);
   }
   const child = await Child.create({
     parentId,

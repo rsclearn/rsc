@@ -1,4 +1,5 @@
 import type { CourseYearGroup, Subject } from "@/config/curriculum";
+import type { AccessState } from "@/config/billing";
 
 export type LearnerLessonStatus = "new" | "started" | "done";
 
@@ -41,6 +42,8 @@ export interface ContinueDto {
 
 export interface LearnerHomeResponse {
   child: { nickname: string; yearGroup: number };
+  /** Whether the family's plan lets this child learn; `message` explains why not. */
+  access: { allowed: boolean; state: AccessState; message: string | null };
   continue?: ContinueDto;
   courses: LearnerCourseDto[];
 }

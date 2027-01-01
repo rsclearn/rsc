@@ -13,7 +13,7 @@ export type ISO = string;
    holds no secrets. Remove when every module reads accounts from the API. */
 
 export type AvatarId = "fox" | "panda" | "owl" | "lion" | "rabbit" | "turtle" | "cat" | "whale";
-export type YearGroup = 3 | 4 | 5 | 6;
+export type YearGroup = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface Parent {
   id: ID;

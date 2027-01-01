@@ -1,28 +1,25 @@
 "use client";
 import * as React from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
-import { toast } from "sonner";
-import { useNow, useService } from "@/lib/hooks";
-import { adminSetCancelAtPeriodEnd, listSubscriptions } from "@/lib/services/admin";
-import { Button, ErrorState, Figure, FigureRow, PageHeader, PageSkeleton } from "@/components/ui";
+import { ErrorState, PageHeader, PageSkeleton } from "@/components/ui";
 import { DataTable } from "@/components/admin/data-table";
-import { DL, Drawer, ReasonDialog, SUB_STATUS_LABEL, SubStatusBadge } from "@/components/admin/common";
-import { formatDate, formatGBP, formatRelative } from "@/lib/utils";
-
-type Row = Awaited<ReturnType<typeof listSubscriptions>>[number];
+import { AccessBadge } from "@/components/admin/billing-badges";
+import { formatPence, INTERVAL_LABELS } from "@/config/billing";
+import { adminBillingService } from "@/services/admin/billing/billing.service";
+import type { AdminSubscriptionRowDto as Row } from "@/services/admin/billing/billing.types";
+import { useApiData } from "@/lib/use-api";
+import { formatDate } from "@/lib/utils";
 
 export default function SubscriptionsPage() {
-  const { data, error, loading, reload } = useService(listSubscriptions);
-  const now = useNow(60_000);
-  const [selected, setSelected] = React.useState<Row | null>(null);
-  const [action, setAction] = React.useState<"cancel" | "resume" | null>(null);
+  const router = useRouter();
+  const { data, error, loading, reload } = useApiData(adminBillingService.subscriptions);
 
   const columns = React.useMemo<ColumnDef<Row, unknown>[]>(
     () => [
       {
         accessorKey: "parentName",
-        header: "Parent",
+        header: "Family",
         cell: ({ row }) => (
           <div>
             <div className="font-semibold">{row.original.parentName}</div>
@@ -30,121 +27,63 @@ export default function SubscriptionsPage() {
           </div>
         ),
       },
-      { accessorKey: "productTitle", header: "Plan" },
-      { accessorKey: "seats", header: "Children", cell: ({ row }) => <span className="tabular">{row.original.seats}</span> },
-      { accessorKey: "amountPence", header: "Per period", cell: ({ row }) => <span className="tabular">{formatGBP(row.original.amountPence)}</span> },
-      { accessorKey: "status", header: "Status", cell: ({ row }) => <SubStatusBadge status={row.original.status} /> },
+      { id: "plan", header: "Plan", accessorFn: (r) => r.planName, cell: ({ row }) => `${row.original.planName} · ${INTERVAL_LABELS[row.original.interval]}` },
+      { accessorKey: "childCount", header: "Children", cell: ({ row }) => <span className="tabular">{row.original.childCount}</span> },
+      { accessorKey: "amountPence", header: "Price", cell: ({ row }) => <span className="tabular">{formatPence(row.original.amountPence)}</span> },
+      { id: "access", header: "State", accessorFn: (r) => r.access, cell: ({ row }) => <AccessBadge access={row.original.access} ending={row.original.cancelAtPeriodEnd} /> },
       {
-        accessorKey: "currentPeriodEnd",
-        header: "Renews / ends",
-        cell: ({ row }) => (
-          <span className="whitespace-nowrap">
-            {formatDate(row.original.currentPeriodEnd)}
-            <span className="block text-xs text-slate">{formatRelative(row.original.currentPeriodEnd, now)}</span>
-          </span>
-        ),
+        id: "next",
+        header: "Trial ends / renews",
+        accessorFn: (r) => r.trialEnd ?? r.currentPeriodEnd ?? "",
+        cell: ({ row }) => formatDate(row.original.access === "trial" ? row.original.trialEnd : row.original.currentPeriodEnd),
       },
-      {
-        id: "grace",
-        header: "Grace ends",
-        accessorFn: (r) => r.graceEndsAt ?? "",
-        cell: ({ row }) => (row.original.graceEndsAt && row.original.status === "past_due_grace" ? <span className="font-semibold text-amber-text">{formatDate(row.original.graceEndsAt)}</span> : <span className="text-slate">—</span>),
-      },
+      { accessorKey: "createdAt", header: "Started", cell: ({ row }) => formatDate(row.original.createdAt) },
     ],
-    [now],
+    [],
   );
 
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (loading || !data) return <PageSkeleton />;
 
-  const count = (s: Row["status"]) => data.filter((x) => x.status === s).length;
-  const mrr = data.filter((s) => s.status === "active" || s.status === "past_due_grace").reduce((a, s) => a + (s.productTitle.includes("Annual") ? s.amountPence / 12 : s.amountPence), 0);
-
   return (
     <>
-      <PageHeader title="Subscriptions" description="Status, renewal, grace period, paused and cancel at period end. Advance the demo clock to see renewals happen." />
-      <FigureRow className="mb-8">
-        <Figure label="Active" value={count("active")} tone="good" />
-        <Figure label="Grace period" value={count("past_due_grace")} tone={count("past_due_grace") ? "warn" : "default"} />
-        <Figure label="Cancelling" value={count("cancel_at_period_end")} />
-        <Figure label="Paused" value={count("paused")} />
-        <Figure label="Monthly recurring" value={formatGBP(Math.round(mrr))} hint="approximate" />
-      </FigureRow>
+      <PageHeader title="Subscriptions" description="Every family plan. Open a family to cancel a plan or refund a payment." />
       <DataTable<Row>
         label="subscriptions"
         data={data}
         columns={columns}
         getRowId={(r) => r.id}
-        searchText={(r) => `${r.parentName} ${r.parentEmail} ${r.productTitle}`}
-        searchPlaceholder="Search by parent or plan…"
-        onRowClick={setSelected}
-        filters={[{ id: "status", label: "Status", options: Object.entries(SUB_STATUS_LABEL).map(([value, label]) => ({ value, label })), value: (r) => r.status }]}
+        searchText={(r) => `${r.parentName} ${r.parentEmail} ${r.planName}`}
+        searchPlaceholder="Search by family or email…"
+        onRowClick={(r) => router.push(`/admin/parents/${r.parentId}`)}
+        initialSort={[{ id: "createdAt", desc: true }]}
+        emptyText="No subscriptions yet."
+        filters={[
+          {
+            id: "state",
+            label: "State",
+            options: [
+              { value: "trial", label: "Free trial" },
+              { value: "active", label: "Active" },
+              { value: "grace", label: "Payment failed" },
+              { value: "paused", label: "Paused" },
+              { value: "ended", label: "Ended" },
+            ],
+            value: (r) => r.access,
+          },
+          { id: "plan", label: "Plan", options: [{ value: "single", label: "Single" }, { value: "family", label: "Family" }], value: (r) => r.planCode },
+        ]}
         mobileRow={(r) => (
           <div className="flex w-full justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <div className="font-semibold">{r.parentName}</div>
               <div className="text-sm text-slate">
-                {r.productTitle} · renews {formatDate(r.currentPeriodEnd)}
+                {r.planName} · {formatPence(r.amountPence)}
               </div>
             </div>
-            <SubStatusBadge status={r.status} />
+            <AccessBadge access={r.access} ending={r.cancelAtPeriodEnd} />
           </div>
         )}
-      />
-
-      <Drawer
-        open={!!selected}
-        onOpenChange={(v) => !v && setSelected(null)}
-        title={selected?.parentName}
-        description={selected?.productTitle}
-        footer={
-          selected && (
-            <>
-              <Link href={`/admin/parents/${selected.parentId}`}>
-                <Button variant="ghost">Open parent</Button>
-              </Link>
-              {(selected.status === "active" || selected.status === "past_due_grace") && (
-                <Button variant="outline" onClick={() => setAction("cancel")}>
-                  Cancel at period end
-                </Button>
-              )}
-              {selected.status === "cancel_at_period_end" && <Button onClick={() => setAction("resume")}>Resume subscription</Button>}
-            </>
-          )
-        }
-      >
-        {selected && (
-          <DL
-            items={[
-              ["Status", <SubStatusBadge key="s" status={selected.status} />],
-              ["Children covered", String(selected.seats)],
-              ["Amount per period", `${formatGBP(selected.amountPence)} incl. VAT`],
-              ["Current period", `${formatDate(selected.currentPeriodStart)} – ${formatDate(selected.currentPeriodEnd)}`],
-              ["Grace ends", selected.graceEndsAt ? formatDate(selected.graceEndsAt) : "—"],
-              ["Cancelled on", selected.cancelledAt ? formatDate(selected.cancelledAt) : "—"],
-              ["Started", formatDate(selected.createdAt)],
-              ["Stripe subscription", <span key="id" className="font-mono text-xs">{selected.id}</span>],
-            ]}
-          />
-        )}
-        <p className="mt-6 text-sm text-slate">
-          Rules: when a payment fails the plan enters a grace period with reminder emails, then access pauses. Cancelling keeps access to the end of the paid period. Refunds remove access straight away.
-        </p>
-      </Drawer>
-
-      <ReasonDialog
-        open={!!action}
-        onOpenChange={(v) => !v && setAction(null)}
-        title={action === "cancel" ? "Cancel at period end?" : "Resume subscription?"}
-        description={action === "cancel" ? `Access continues until ${selected ? formatDate(selected.currentPeriodEnd) : ""}, then stops. The parent gets a cancellation email.` : "The plan will renew as normal."}
-        confirmLabel={action === "cancel" ? "Cancel at period end" : "Resume"}
-        tone={action === "cancel" ? "danger" : "primary"}
-        onConfirm={async (reason) => {
-          if (!selected) return;
-          await adminSetCancelAtPeriodEnd(selected.id, action === "cancel", reason);
-          toast.success(action === "cancel" ? "Set to cancel at period end" : "Subscription resumed");
-          setSelected(null);
-        }}
       />
     </>
   );

@@ -1,6 +1,7 @@
 /** Account rules shared by forms, API routes and models. */
 export const AVATAR_IDS = ["fox", "panda", "owl", "lion", "rabbit", "turtle", "cat", "whale"] as const;
-export const YEAR_GROUPS = [3, 4, 5, 6] as const;
+/** Year groups a child can be in (the courses and plans cover Years 1 to 6). */
+export const YEAR_GROUPS = [1, 2, 3, 4, 5, 6] as const;
 
 export const PIN_LOCKOUT_ATTEMPTS = 5;
 export const PASSWORD_MIN_LENGTH = 8;

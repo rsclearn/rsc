@@ -21,6 +21,10 @@ const parentSchema = new Schema(
       required: true,
     },
     passwordChangedAt: { type: Date },
+    /** Stripe customer for this family (created at the first checkout). */
+    stripeCustomerId: { type: String, default: null },
+    /** The 7-day free trial is given once per parent account. */
+    trialUsed: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

@@ -2,18 +2,18 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
-import { useService } from "@/lib/hooks";
-import { listParents } from "@/lib/services/admin";
 import { ErrorState, PageHeader, PageSkeleton } from "@/components/ui";
 import { DataTable } from "@/components/admin/data-table";
-import { SubStatusBadge } from "@/components/admin/common";
-import { formatDate, formatGBP } from "@/lib/utils";
-
-type Row = Awaited<ReturnType<typeof listParents>>[number];
+import { AccessBadge } from "@/components/admin/billing-badges";
+import { formatPence, INTERVAL_LABELS } from "@/config/billing";
+import { adminAccountsService } from "@/services/admin/accounts/accounts.service";
+import type { AdminParentDto as Row } from "@/services/admin/accounts/accounts.types";
+import { useApiData } from "@/lib/use-api";
+import { formatDate } from "@/lib/utils";
 
 export default function ParentsPage() {
   const router = useRouter();
-  const { data, error, loading, reload } = useService(listParents);
+  const { data, error, loading, reload } = useApiData(adminAccountsService.directory);
 
   const columns = React.useMemo<ColumnDef<Row, unknown>[]>(
     () => [
@@ -28,9 +28,20 @@ export default function ParentsPage() {
         ),
       },
       { accessorKey: "childCount", header: "Children", cell: ({ row }) => <span className="tabular">{row.original.childCount}</span> },
-      { id: "sub", header: "Plan", accessorFn: (r) => r.subscriptionStatus ?? "", cell: ({ row }) => (row.original.subscriptionStatus ? <SubStatusBadge status={row.original.subscriptionStatus} /> : <span className="text-slate">No plan</span>) },
-      { accessorKey: "activeEntitlements", header: "Active access", cell: ({ row }) => <span className="tabular">{row.original.activeEntitlements}</span> },
-      { accessorKey: "spentPence", header: "Spent", cell: ({ row }) => <span className="tabular">{formatGBP(row.original.spentPence)}</span> },
+      {
+        id: "plan",
+        header: "Plan",
+        accessorFn: (r) => r.plan?.access ?? "none",
+        cell: ({ row }) =>
+          row.original.plan ? (
+            <span className="flex flex-wrap items-center gap-2">
+              {row.original.plan.planName} · {INTERVAL_LABELS[row.original.plan.interval]} <AccessBadge access={row.original.plan.access} />
+            </span>
+          ) : (
+            <span className="text-slate">No plan</span>
+          ),
+      },
+      { accessorKey: "paidPence", header: "Paid", cell: ({ row }) => <span className="tabular">{formatPence(row.original.paidPence)}</span> },
       { accessorKey: "createdAt", header: "Joined", cell: ({ row }) => formatDate(row.original.createdAt) },
     ],
     [],
@@ -41,10 +52,10 @@ export default function ParentsPage() {
 
   return (
     <>
-      <PageHeader title="Parents" description="Families, their children, purchases and access. Grant or remove access manually with a reason (always logged)." />
+      <PageHeader title="Parents" description="Families, their children, plans and payments. Open a family to cancel a plan, refund a payment or unlock a child." />
       <DataTable<Row>
         label="parents"
-        data={data}
+        data={data.parents}
         columns={columns}
         getRowId={(r) => r.id}
         searchText={(r) => `${r.name} ${r.email} ${r.familyCode}`}
@@ -57,13 +68,13 @@ export default function ParentsPage() {
             label: "Plan",
             options: [
               { value: "none", label: "No plan" },
+              { value: "trial", label: "Free trial" },
               { value: "active", label: "Active" },
-              { value: "past_due_grace", label: "Grace period" },
+              { value: "grace", label: "Payment failed" },
               { value: "paused", label: "Paused" },
-              { value: "cancel_at_period_end", label: "Cancelling" },
-              { value: "cancelled", label: "Cancelled" },
+              { value: "ended", label: "Ended" },
             ],
-            value: (r) => r.subscriptionStatus ?? "none",
+            value: (r) => r.plan?.access ?? "none",
           },
         ]}
         mobileRow={(r) => (
@@ -72,9 +83,7 @@ export default function ParentsPage() {
               <div className="font-semibold">{r.name}</div>
               <div className="truncate text-sm text-slate">{r.email}</div>
             </div>
-            <div className="text-right text-sm">
-              <div>{r.childCount} child{r.childCount === 1 ? "" : "ren"}</div>
-            </div>
+            <div className="text-right text-sm">{r.plan ? <AccessBadge access={r.plan.access} /> : <span className="text-slate">No plan</span>}</div>
           </div>
         )}
       />

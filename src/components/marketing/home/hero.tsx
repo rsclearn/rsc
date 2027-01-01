@@ -38,7 +38,7 @@ export function Hero() {
             </p>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-slate">
               Short video lessons in <strong className="font-semibold text-ink">Maths and English for Years 1 to 6</strong>, auto-marked quizzes and Year 6 SATs practice,
-              with a clear topic-by-topic view for parents. Buy just one workbook or the whole year.
+              with a clear topic-by-topic view for parents. One plan for one child, or one price for the whole family.
             </p>
           </Reveal>
           <Reveal delay={0.18}>

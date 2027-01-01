@@ -1,21 +1,17 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BellRing, Info, PartyPopper, Plus, Smile } from "lucide-react";
+import { ArrowRight, Plus, Smile } from "lucide-react";
 import { Avatar, Scribble } from "@/components/brand";
 import { Badge, Button, EmptyState, ErrorState, PageSkeleton, TopicStatus } from "@/components/ui";
-import { Sparkline, SubStatusBadge } from "@/components/parent/shared";
+import { Sparkline } from "@/components/parent/shared";
+import { ACCESS_STATE_LABELS, formatPence, INTERVAL_LABELS } from "@/config/billing";
 import { useService } from "@/lib/hooks";
-import { getDashboard } from "@/lib/services/parent";
+import { useApiData } from "@/lib/use-api";
+import { useFamilySession } from "@/lib/auth/hooks";
 import { getFamilyProgress } from "@/lib/services/progress";
-import { cn, formatDate, formatGBP } from "@/lib/utils";
-
-const ALERT_STYLE = {
-  danger: { cls: "border-danger bg-danger-soft/60", icon: AlertTriangle, iconCls: "text-danger" },
-  warning: { cls: "border-amber bg-amber-soft/60", icon: BellRing, iconCls: "text-amber-text" },
-  info: { cls: "border-sky bg-sky-soft/60", icon: Info, iconCls: "text-[#0b5f86]" },
-  success: { cls: "border-mint bg-mint-soft/60", icon: PartyPopper, iconCls: "text-mint-text" },
-} as const;
+import { parentBillingService } from "@/services/parent/billing/billing.service";
+import { formatDate } from "@/lib/utils";
 
 function greeting() {
   const h = new Date().getHours();
@@ -23,14 +19,15 @@ function greeting() {
 }
 
 export default function ParentDashboard() {
-  const dash = useService(getDashboard);
+  const { session } = useFamilySession();
+  const billing = useApiData(parentBillingService.get);
+  // TEMP: children's progress still comes from demo data until the progress module moves to the database.
   const fam = useService(getFamilyProgress);
-  if (dash.loading || fam.loading) return <PageSkeleton rows={5} />;
-  if (dash.error) return <ErrorState error={dash.error} onRetry={dash.reload} />;
+  if (billing.loading || fam.loading) return <PageSkeleton rows={5} />;
   if (fam.error) return <ErrorState error={fam.error} onRetry={fam.reload} />;
-  const d = dash.data!;
   const kids = fam.data!;
-  const sub = d.subscription;
+  const parentName = session?.kind === "parent" ? session.parent.name : "";
+  const sub = billing.data?.subscription && billing.data.subscription.access !== "ended" ? billing.data.subscription : null;
 
   return (
     <div>
@@ -39,7 +36,7 @@ export default function ParentDashboard() {
         <h1 className="mt-1 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
           {greeting()},{" "}
           <span className="relative inline-block">
-            {d.parent.name.split(" ")[0]}
+            {parentName.split(" ")[0]}
             <Scribble className="absolute -bottom-1 left-0" />
           </span>
         </h1>
@@ -49,29 +46,6 @@ export default function ParentDashboard() {
             : `Here's how ${kids.map((k) => k.child.nickname).join(" and ")} ${kids.length === 1 ? "is" : "are"} getting on.`}
         </p>
       </header>
-
-      {d.alerts.length > 0 && (
-        <section aria-label="Alerts" className="mb-10 space-y-2">
-          {d.alerts.map((a, i) => {
-            const s = ALERT_STYLE[a.tone];
-            const I = s.icon;
-            return (
-              <div key={i} className={cn("flex flex-col gap-2 border-l-4 px-4 py-3 sm:flex-row sm:items-center", s.cls)} role={a.tone === "danger" ? "alert" : undefined}>
-                <I className={cn("size-5 shrink-0", s.iconCls)} aria-hidden />
-                <div className="flex-1">
-                  <p className="font-semibold text-ink">{a.title}</p>
-                  <p className="text-sm text-slate">{a.body}</p>
-                </div>
-                {a.href && (
-                  <Link href={a.href} className="text-sm font-semibold text-primary hover:underline">
-                    {a.cta ?? "View"} →
-                  </Link>
-                )}
-              </div>
-            );
-          })}
-        </section>
-      )}
 
       {/* Children: open rows, not cards */}
       <section aria-labelledby="kids-h">
@@ -164,28 +138,28 @@ export default function ParentDashboard() {
           {sub ? (
             <>
               <p className="mt-1 flex flex-wrap items-center gap-3 font-display text-2xl font-bold text-ink">
-                {sub.product.title} <SubStatusBadge status={sub.status} />
+                {sub.planName} · {INTERVAL_LABELS[sub.interval]} <Badge tone={sub.access === "paused" ? "danger" : sub.access === "grace" ? "warning" : "success"}>{ACCESS_STATE_LABELS[sub.access]}</Badge>
               </p>
               <p className="mt-1 text-slate">
-                {sub.seats} {sub.seats === 1 ? "child" : "children"} ·{" "}
-                {sub.status === "cancel_at_period_end"
-                  ? `access ends ${formatDate(sub.currentPeriodEnd)}`
-                  : sub.status === "past_due_grace"
-                    ? `grace period until ${formatDate(sub.graceEndsAt)}`
-                    : sub.status === "paused"
-                      ? "access paused"
-                      : `renews ${formatDate(sub.currentPeriodEnd)} for ${formatGBP(sub.product.pricePence + Math.max(0, sub.seats - 1) * (sub.product.extraChildPricePence ?? 0))}`}
+                {sub.childIds.length} {sub.childIds.length === 1 ? "child" : "children"} ·{" "}
+                {sub.access === "trial" && sub.trialEnd
+                  ? `free trial until ${formatDate(sub.trialEnd)}`
+                  : sub.cancelAtPeriodEnd
+                    ? `access ends ${formatDate(sub.currentPeriodEnd)}`
+                    : sub.access === "grace"
+                      ? `payment failed, update your card${sub.graceEndsAt ? ` by ${formatDate(sub.graceEndsAt)}` : ""}`
+                      : sub.access === "paused"
+                        ? "learning paused"
+                        : `renews ${formatDate(sub.currentPeriodEnd)} for ${formatPence(sub.amountPence)}`}
               </p>
             </>
           ) : (
-            <p className="mt-1 text-lg text-ink">
-              No plan. {d.hasPurchases ? "You're using single items." : "Buy just one workbook or a full plan."}
-            </p>
+            <p className="mt-1 text-lg text-ink">No plan yet. Choose the Single plan for one child or the Family plan for the whole family.</p>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href={sub ? "/parent/billing" : "/parent/shop"}>
-            <Button variant={sub ? "outline" : "primary"}>{sub ? "Manage plan" : "See plans and items"}</Button>
+          <Link href={sub ? "/parent/billing" : "/parent/plan"}>
+            <Button variant={sub ? "outline" : "primary"}>{sub ? "Manage plan" : "Choose a plan"}</Button>
           </Link>
           <Link href="/who-is-learning">
             <Button variant="secondary">

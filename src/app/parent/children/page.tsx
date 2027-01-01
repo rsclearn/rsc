@@ -3,16 +3,15 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Copy, KeyRound, Lock, MoreHorizontal, Pencil, Plus, Smile, Trash2, Package } from "lucide-react";
+import { Copy, KeyRound, Lock, MoreHorizontal, Pencil, Plus, Smile, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/brand";
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
-import { AssignDialog } from "@/components/parent/shared";
 import { ChildFormDialog, PinDialog } from "@/components/parent/child-dialogs";
-import { useService } from "@/lib/hooks";
 import { useApiData } from "@/lib/use-api";
 import { useSessionStore } from "@/lib/auth/session-store";
 import { onChildAdded, onChildRemoved } from "@/lib/demo-db/identity-bridge";
-import { listPurchases } from "@/lib/services/parent";
+import { parentBillingService } from "@/services/parent/billing/billing.service";
+import { notifyBillingChanged } from "@/components/parent/billing-banners";
 import { childrenService } from "@/services/parent/children/children.service";
 import type { ChildDto } from "@/services/parent/children/children.types";
 import { formatDateTime } from "@/lib/utils";
@@ -30,25 +29,25 @@ function ChildrenInner() {
   const router = useRouter();
   const params = useSearchParams();
   const kids = useApiData(childrenService.list);
-  const purchases = useService(listPurchases);
+  const billing = useApiData(parentBillingService.get);
   const loadFamily = useSessionStore((s) => s.loadFamily);
   const [addOpen, setAddOpen] = React.useState(params.get("add") === "1");
   const [edit, setEdit] = React.useState<ChildDto>();
   const [pinFor, setPinFor] = React.useState<ChildDto>();
   const [removeFor, setRemoveFor] = React.useState<ChildDto>();
-  const [assignId, setAssignId] = React.useState<string>();
   const [busy, setBusy] = React.useState(false);
 
-  if (kids.loading || purchases.loading) return <PageSkeleton />;
+  if (kids.loading) return <PageSkeleton />;
   if (kids.error || !kids.data) return <ErrorState error={kids.error ?? "Could not load your children."} onRetry={kids.reload} />;
   const { children, familyCode, activity } = kids.data;
-  const rows = (purchases.data?.rows ?? []).filter((r) => r.status === "active");
-  const assignRow = rows.find((r) => r.entitlement.id === assignId);
+  const plan = billing.data?.subscription && billing.data.subscription.access !== "ended" ? billing.data.subscription : null;
   const liveChild = (c?: ChildDto) => (c ? children.find((x) => x.id === c.id) : undefined);
 
   /** After any change: reload this list and the signed-in family (menus, child view). */
   const refresh = () => {
     kids.reload();
+    billing.reload();
+    notifyBillingChanged();
     loadFamily(true).catch(() => undefined);
   };
 
@@ -56,7 +55,7 @@ function ChildrenInner() {
     <div>
       <PageHeader
         title="My Children"
-        description="Add each child with a nickname, set their PIN, and choose what they can use."
+        description="Add each child with a nickname, year group and PIN. Your plan decides who can learn."
         actions={
           <Button onClick={() => setAddOpen(true)}>
             <Plus className="size-4" aria-hidden /> Add a child
@@ -102,7 +101,7 @@ function ChildrenInner() {
       ) : (
         <ul className="divide-y divide-line" aria-label="Children">
           {children.map((c) => {
-            const assigned = rows.filter((r) => r.entitlement.assignedChildIds.includes(c.id));
+            const onPlan = !!plan && plan.childIds.includes(c.id);
             return (
               <li key={c.id} className="grid gap-4 py-6 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-6">
                 <Avatar id={c.avatarId} size={64} ring />
@@ -121,10 +120,10 @@ function ChildrenInner() {
                     )}
                   </p>
                   <p className="mt-1 text-sm text-slate">
-                    {assigned.length === 0 ? (
-                      <span className="text-amber-text">Nothing assigned yet: {c.nickname} won&apos;t see any learning.</span>
+                    {onPlan ? (
+                      <>On your {plan?.planName}: Year {c.yearGroup} Maths and English</>
                     ) : (
-                      <>Can use: {assigned.map((r) => r.product?.title).join(", ")}</>
+                      <span className="text-amber-text">Not on a plan yet: {c.nickname} won&apos;t see any learning.</span>
                     )}
                   </p>
                 </div>
@@ -150,42 +149,27 @@ function ChildrenInner() {
         </ul>
       )}
 
-      {/* Assign purchases */}
-      <section aria-labelledby="assign-h" className="mt-12">
-        <SectionTitle>
-          <span id="assign-h">Assign purchases</span>
-        </SectionTitle>
-        {rows.length === 0 ? (
-          <p className="py-4 text-slate">
-            Nothing to assign yet.{" "}
-            <Link href="/parent/shop" className="font-semibold text-primary underline">
-              Visit the shop
+      {/* The family's plan: who it covers */}
+      <section aria-labelledby="plan-h" className="mt-12">
+        <SectionTitle
+          action={
+            <Link href="/parent/plan" className="text-sm font-semibold text-primary hover:underline">
+              {plan ? "Change plan" : "Choose a plan"}
             </Link>
+          }
+        >
+          <span id="plan-h">Your plan</span>
+        </SectionTitle>
+        {!plan ? (
+          <p className="py-4 text-slate">
+            No plan yet. Choose the Single plan for one child or the Family plan for up to {billing.data?.familyChildLimit ?? 4} children.
           </p>
         ) : (
-          <ul className="divide-y divide-line">
-            {rows.map((r) => (
-              <li key={r.entitlement.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center">
-                <Package className="hidden size-5 text-slate sm:block" aria-hidden />
-                <div className="flex-1">
-                  <p className="font-semibold text-ink">{r.product?.title}</p>
-                  <p className="text-sm text-slate tabular">
-                    {r.seats.used} of {r.seats.total} {r.seats.total === 1 ? "seat" : "seats"} used
-                  </p>
-                </div>
-                <div className="flex -space-x-2">
-                  {children
-                    .filter((c) => r.entitlement.assignedChildIds.includes(c.id))
-                    .map((c) => (
-                      <Avatar key={c.id} id={c.avatarId} size={34} className="ring-2 ring-white" label={c.nickname} />
-                    ))}
-                </div>
-                <Button size="sm" variant="outline" onClick={() => setAssignId(r.entitlement.id)}>
-                  Assign
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <p className="py-4 text-ink">
+            <span className="font-semibold">{plan.planName}</span> covers{" "}
+            {children.filter((c) => plan.childIds.includes(c.id)).map((c) => c.nickname).join(", ") || "no children yet"}. Each child learns Maths and
+            English for their own year group.
+          </p>
         )}
       </section>
 
@@ -226,7 +210,7 @@ function ChildrenInner() {
           if (!v && params.get("add")) router.replace("/parent/children");
         }}
         onSaved={(child) => {
-          onChildAdded(child); // TEMP BRIDGE: free plan seat in the demo store
+          onChildAdded(child); // TEMP BRIDGE: demo learning data (quizzes) until that module moves to the database
           refresh();
         }}
       />
@@ -236,7 +220,7 @@ function ChildrenInner() {
         open={!!removeFor}
         onOpenChange={(v) => !v && setRemoveFor(undefined)}
         title={`Remove ${removeFor?.nickname}?`}
-        body="This deletes their profile, results and progress. Purchases stay on your account and can be assigned to another child."
+        body="This deletes their profile, results and progress. If they were on your plan, their place becomes free for another child."
         confirmLabel="Remove child"
         loading={busy}
         onConfirm={async () => {
@@ -255,17 +239,6 @@ function ChildrenInner() {
           }
         }}
       />
-      {assignRow && (
-        <AssignDialog
-          open={!!assignId}
-          onOpenChange={(v) => !v && setAssignId(undefined)}
-          entitlementId={assignRow.entitlement.id}
-          title={assignRow.product?.title ?? "Purchase"}
-          seats={assignRow.entitlement.seats}
-          assigned={assignRow.entitlement.assignedChildIds}
-          childList={children}
-        />
-      )}
     </div>
   );
 }

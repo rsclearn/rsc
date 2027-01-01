@@ -32,8 +32,8 @@ export default function TermsPage() {
           title: "Purchases and access",
           body: (
             <ul>
-              <li>Each product unlocks exactly what its description lists. Single items are lifetime access unless a fixed period is stated.</li>
-              <li>Plans cover the number of child places you buy. Prices are in pounds sterling and include VAT.</li>
+              <li>The Single plan covers one child; the Family plan covers up to 4 children in one family. Each child can use the Maths and English lessons for their own year group.</li>
+              <li>Prices are in pounds sterling. Plans start with a free trial; the first payment is taken when the trial ends.</li>
               <li>Payments are processed by Stripe. We do not store full card details.</li>
             </ul>
           ),
@@ -44,7 +44,7 @@ export default function TermsPage() {
           body: (
             <ul>
               <li>Plans renew automatically each month or year until cancelled.</li>
-              <li>You can cancel at any time; access continues until the end of the period you have paid for.</li>
+              <li>You can cancel at any time; access continues until the end of the period you have paid for. If you cancel during the free trial, you are not charged.</li>
               <li>If a renewal payment fails we will email you and allow a grace period (currently 7 days) before access is paused.</li>
             </ul>
           ),
