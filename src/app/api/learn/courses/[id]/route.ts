@@ -1,10 +1,9 @@
 import { isValidObjectId } from "mongoose";
 import { type NextRequest } from "next/server";
-import { Child } from "@/server/models/child.model";
 import { Course } from "@/server/models/course.model";
 import { requireChild } from "@/server/lib/guards";
 import { handle, notFound, ok } from "@/server/lib/http";
-import { courseBasics, courseOutline, pctOf, progressFor, statusOf } from "@/server/lib/learner";
+import { assertOwnYear, courseBasics, courseOutline, pctOf, progressFor, requireLearning, statusOf } from "@/server/lib/learner";
 import type { LearnerCourseResponse } from "@/services/learner/courses/courses.types";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -14,8 +13,10 @@ export const GET = handle(async (_req: NextRequest, ctx: Ctx) => {
   const { childId } = await requireChild();
   const { id } = await ctx.params;
   if (!isValidObjectId(id)) throw notFound("Course not found.");
-  const [course, child] = await Promise.all([Course.findById(id).lean(), Child.exists({ _id: childId })]);
-  if (!course || !child) throw notFound("Course not found.");
+  const access = await requireLearning(childId);
+  const course = await Course.findById(id).lean();
+  if (!course) throw notFound("Course not found.");
+  assertOwnYear(course.yearGroup, access.yearGroup);
 
   const { tree, ordered } = await courseOutline(course._id);
   if (!ordered.length) throw notFound("This course has no lessons yet.");

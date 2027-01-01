@@ -7,6 +7,11 @@ import { LessonProgress, type LessonProgressRecord } from "@/server/models/lesso
 import { Strand } from "@/server/models/strand.model";
 import { Topic } from "@/server/models/topic.model";
 import { env } from "./env";
+import { AppError, notFound } from "./http";
+import { childLearningAccess } from "./billing";
+import { Child } from "@/server/models/child.model";
+import type { AccessState } from "@/config/billing";
+import type { CourseYearGroup } from "@/config/curriculum";
 import type {
   LearnerCourseDto,
   LearnerLessonStatus,
@@ -20,8 +25,7 @@ type ProgressRow = LessonProgressRecord & { _id: Id };
  * Which lessons a child may see. Children see approved lessons only. LEARNER_SHOW_UNAPPROVED=true
  * (local and dev only) shows everything so the screens can be tested before content is approved.
  *
- * TEMP: every course is open to every child for now. Course access from purchases comes later and
- * will be added here, so every learner route picks it up.
+ * Which courses a child may open is decided by their family's plan: see `requireLearning()`.
  */
 export function visibleLessonFilter(): Record<string, unknown> {
   return env.learnerShowUnapproved ? {} : { approved: true };
@@ -89,10 +93,42 @@ export async function courseOutline(courseId: Id | string) {
   return { tree, ordered };
 }
 
-/** Every course the child can open, with their progress. The child's own year group comes first. */
+/** What a child sees when their plan doesn't let them learn (shown on the learner screens). */
+const LOCKED_MESSAGES: Record<AccessState | "not_on_plan", string> = {
+  none: "Your grown-up needs to choose a plan before you can start learning.",
+  trial: "",
+  active: "",
+  grace: "",
+  paused: "Learning is paused for now. Ask your grown-up to check the payment details.",
+  ended: "Your plan has ended. Ask your grown-up if you'd like to keep learning.",
+  not_on_plan: "Ask your grown-up to add you to the family plan.",
+};
+
+/** The child's plan access: which year group they may open, or why they can't learn. */
+export async function learnerAccess(childId: Id | string) {
+  const child = await Child.findById(childId).select("parentId yearGroup nickname").lean();
+  if (!child) throw notFound("Learner not found.");
+  const access = await childLearningAccess(child);
+  const message = access.allowed ? null : LOCKED_MESSAGES[access.state === "none" || !access.onPlan ? (access.state === "none" ? "none" : "not_on_plan") : access.state];
+  return { child, ...access, message };
+}
+
+/** Throws 403 "no_access" unless the child may learn; returns the year group they may open. */
+export async function requireLearning(childId: Id | string) {
+  const access = await learnerAccess(childId);
+  if (!access.allowed) throw new AppError(403, "no_access", access.message ?? LOCKED_MESSAGES.none);
+  return access;
+}
+
+/** A course (or a lesson's course) must be the child's own year group. */
+export function assertOwnYear(courseYear: number, childYear: number) {
+  if (courseYear !== childYear) throw new AppError(403, "not_your_year", "This course is for a different year group.");
+}
+
+/** The courses the child can open (their own year group), with their progress. */
 export async function learnerCourses(childId: Id | string, childYear: number): Promise<LearnerCourseDto[]> {
   const [courses, lessons, progress] = await Promise.all([
-    Course.find().sort({ order: 1 }).lean(),
+    Course.find({ yearGroup: childYear as CourseYearGroup }).sort({ order: 1 }).lean(),
     Lesson.find(visibleLessonFilter()).select("courseId durationMin").lean(),
     LessonProgress.find({ childId }).select("lessonId courseId completed watchedSec durationSec").lean(),
   ]);

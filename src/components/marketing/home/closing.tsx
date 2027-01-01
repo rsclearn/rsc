@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DrawnCircle, DrawnTick } from "@/components/brand";
-import { DemoTag } from "@/components/ui";
 import { buttonVariants } from "@/components/ui/variants";
-import { cn, formatGBP } from "@/lib/utils";
-import { liveProducts } from "@/lib/marketing/catalogue";
+import { cn } from "@/lib/utils";
+import { formatPence } from "@/config/billing";
+import type { PublicPlanDto } from "@/services/public/plans/plans.types";
 import { FAQ_GROUPS } from "@/lib/marketing/faq";
 import { FaqList } from "../faq-list";
 import { Reveal } from "../reveal";
@@ -50,16 +50,9 @@ export function SafetyManifesto() {
   );
 }
 
-/** Section 9 — Pricing teaser as a typographic table: rows and thin rules, Monthly circled. */
-export function PricingTeaser() {
-  const rows = [
-    liveProducts.find((p) => p.type === "workbook")!,
-    liveProducts.find((p) => p.type === "mock_pack")!,
-    liveProducts.find((p) => p.type === "course")!,
-    liveProducts.find((p) => p.type === "bundle")!,
-    liveProducts.find((p) => p.id === "prod-monthly")!,
-    liveProducts.find((p) => p.id === "prod-annual")!,
-  ].filter(Boolean);
+/** Section 9 — Pricing teaser: the two plans as a typographic table (prices from the admin panel). */
+export function PricingTeaser({ plans, trialDays }: { plans: PublicPlanDto[]; trialDays: number }) {
+  if (!plans.length) return null;
   return (
     <section aria-labelledby="pricing-teaser-title" className="bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
@@ -67,53 +60,44 @@ export function PricingTeaser() {
           <h2 id="pricing-teaser-title" className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
             Simple prices.
           </h2>
-          <p className="flex items-center gap-2 text-sm text-slate">
-            <DemoTag>Demo prices</DemoTag> incl. VAT
-          </p>
+          {trialDays > 0 && <p className="text-sm text-slate">Start with a {trialDays}-day free trial.</p>}
         </div>
         <table className="mt-10 w-full text-left">
-          <caption className="sr-only">Prices for items and plans</caption>
+          <caption className="sr-only">Plans and prices</caption>
           <thead>
             <tr className="border-b-2 border-ink text-xs font-bold uppercase tracking-[0.15em] text-slate">
-              <th scope="col" className="py-3 pr-4">What you get</th>
-              <th scope="col" className="hidden py-3 pr-4 sm:table-cell">Access</th>
-              <th scope="col" className="py-3 text-right">Price</th>
+              <th scope="col" className="py-3 pr-4">Plan</th>
+              <th scope="col" className="py-3 pr-4 text-right">Monthly</th>
+              <th scope="col" className="py-3 text-right">Yearly</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((p) => {
-              const popular = p.mostPopular;
+            {plans.map((p) => {
+              const featured = p.code === "family";
               return (
-                <tr key={p.id} className="group border-b border-ink/15">
+                <tr key={p.code} className="group border-b border-ink/15">
                   <th scope="row" className="py-5 pr-4 align-top font-normal">
-                    <Link href={`/courses/${p.slug}`} className="block">
-                      <span className="relative inline-block font-display text-xl font-bold text-ink group-hover:text-primary sm:text-2xl">
-                        {p.title}
-                        {popular && <DrawnCircle className="-inset-x-5 -inset-y-3 h-[calc(100%+1.5rem)] w-[calc(100%+2.5rem)]" />}
-                      </span>
-                      {popular && (
-                        <span className="ml-3 inline-block -rotate-3 font-display text-sm font-bold italic text-coral-text">most popular</span>
-                      )}
-                      <span className="mt-1 block text-sm text-slate">{p.subtitle}</span>
-                    </Link>
+                    <span className="relative inline-block font-display text-xl font-bold text-ink sm:text-2xl">
+                      {p.name}
+                      {featured && <DrawnCircle className="-inset-x-5 -inset-y-3 h-[calc(100%+1.5rem)] w-[calc(100%+2.5rem)]" />}
+                    </span>
+                    {featured && <span className="ml-3 inline-block -rotate-3 font-display text-sm font-bold italic text-coral-text">best for siblings</span>}
+                    <span className="mt-1 block text-sm text-slate">{p.tagline}</span>
                   </th>
-                  <td className="hidden py-5 pr-4 align-top text-slate sm:table-cell">
-                    {p.accessType === "subscription" ? (p.interval === "year" ? "Yearly, cancel any time" : "Monthly, cancel any time") : "Yours to keep"}
+                  <td className="py-5 pr-4 text-right align-top">
+                    <span className="font-display text-2xl font-extrabold text-ink tabular">{p.prices.month !== null ? formatPence(p.prices.month) : "—"}</span>
                   </td>
                   <td className="py-5 text-right align-top">
-                    <span className="font-display text-2xl font-extrabold text-ink tabular">{formatGBP(p.pricePence)}</span>
-                    <span className="block text-xs text-slate">
-                      {p.accessType === "subscription" ? `per ${p.interval}` : "one-off"}
-                    </span>
+                    <span className="font-display text-2xl font-extrabold text-ink tabular">{p.prices.year !== null ? formatPence(p.prices.year) : "—"}</span>
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="mt-5 text-sm text-slate">Plans include one child. Add another for {formatGBP(999)}/month or {formatGBP(8900)}/year.</p>
+        <p className="mt-5 text-sm text-slate">Maths and English for each child&apos;s own year group. The Family plan is one price for up to 4 children.</p>
         <Link href="/pricing" className="mt-8 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">
-          Compare everything <ArrowRight className="size-4" aria-hidden />
+          See the plans <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
     </section>
@@ -147,7 +131,7 @@ export function FinalCta() {
     <section aria-labelledby="cta-title" className="relative overflow-hidden bg-coral">
       <div className="mx-auto max-w-7xl px-5 pb-0 pt-20 sm:px-8 sm:pt-24">
         <h2 id="cta-title" className="max-w-4xl font-display text-[2.6rem] font-extrabold leading-[1] tracking-tight text-ink sm:text-7xl">
-          Start with one workbook. <span className="italic">Or start with everything.</span>
+          Start with a free trial. <span className="italic">Cancel any time.</span>
         </h2>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
           <Link href="/signup" className={cn(buttonVariants({ variant: "dark", size: "lg" }), "mb-16")}>

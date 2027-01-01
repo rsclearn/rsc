@@ -15,7 +15,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
         </Link>
         <div className="relative z-10 max-w-md">
           <p className="font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight">
-            Buy what you need.
+            One plan for the family.
             <br />
             See exactly how
             <span className="relative inline-block px-1">

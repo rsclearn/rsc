@@ -3,6 +3,7 @@
  *
  *   npm run db:seed                 → creates the admin account (from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD)
  *   npm run db:seed -- --families   → also creates the development families (password: SEED_FAMILY_PASSWORD)
+ *   (every run also creates the Single and Family plans and the billing settings if missing)
  *   npm run db:seed:curriculum      → the 12 courses and 709 lessons, through the admin API (see seed-curriculum.ts)
  *
  * Safe to run again: existing records are kept and passwords are never overwritten.
@@ -16,6 +17,12 @@ import { Course } from "@/server/models/course.model";
 import { DataRequest } from "@/server/models/data-request.model";
 import { Lesson } from "@/server/models/lesson.model";
 import { LessonProgress } from "@/server/models/lesson-progress.model";
+import { BillingEvent } from "@/server/models/billing-event.model";
+import { BillingSettings } from "@/server/models/billing-settings.model";
+import { Invoice } from "@/server/models/invoice.model";
+import { Plan } from "@/server/models/plan.model";
+import { Subscription } from "@/server/models/subscription.model";
+import { ensurePlans, getBillingSettings } from "@/server/lib/billing";
 import { LoginActivity } from "@/server/models/login-activity.model";
 import { Parent } from "@/server/models/parent.model";
 import { RateLimit } from "@/server/models/rate-limit.model";
@@ -36,15 +43,15 @@ const DAY = 86_400_000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
 
 async function seedAdmin() {
-  const email = requireEnv("SEED_ADMIN_EMAIL").trim().toLowerCase();
-  const password = requireEnv("SEED_ADMIN_PASSWORD");
-  if (password.length < 12) throw new Error("SEED_ADMIN_PASSWORD must be at least 12 characters.");
-
+  // Existing admin: nothing to do (so the seed also runs without the SEED_ADMIN_* variables).
   const existing = await Admin.findById(ACCOUNT_IDS.admin);
   if (existing) {
     console.log(`Admin already exists: ${existing.email}`);
     return;
   }
+  const email = requireEnv("SEED_ADMIN_EMAIL").trim().toLowerCase();
+  const password = requireEnv("SEED_ADMIN_PASSWORD");
+  if (password.length < 12) throw new Error("SEED_ADMIN_PASSWORD must be at least 12 characters.");
   await Admin.create({ _id: ACCOUNT_IDS.admin, name: "Daniel Okoro", email, passwordHash: await hashSecret(password) });
   console.log(`Admin created: ${email}`);
 }
@@ -137,9 +144,13 @@ async function seedFamilies() {
 async function main() {
   await connectDB();
   // Create the indexes the app relies on (unique emails, TTL expiry, ...).
-  for (const model of [Admin, Parent, Child, Session, LoginActivity, RateLimit, DataRequest, Course, Strand, Topic, Lesson, LessonProgress]) await model.syncIndexes();
+  for (const model of [Admin, Parent, Child, Session, LoginActivity, RateLimit, DataRequest, Course, Strand, Topic, Lesson, LessonProgress, Plan, BillingSettings, Subscription, Invoice, BillingEvent]) await model.syncIndexes();
 
   await seedAdmin();
+  // The two approved plans (Single, Family) and the billing settings. Existing ones are never changed.
+  await ensurePlans();
+  await getBillingSettings();
+  console.log("Plans and billing settings ready");
   if (process.argv.includes("--families")) await seedFamilies();
 }
 

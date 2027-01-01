@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans, Lexend } from "next/font/google";
 import { Toaster } from "sonner";
 import { siteConfig } from "@/config/site";
-import { DemoToolbar } from "@/components/shared/demo-toolbar";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -59,7 +58,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         {children}
         <Toaster position="top-right" closeButton offset={{ top: 76, right: 20 }} mobileOffset={{ top: 72, right: 12, left: 12 }} />
-        {siteConfig.demoMode && <DemoToolbar />}
       </body>
     </html>
   );

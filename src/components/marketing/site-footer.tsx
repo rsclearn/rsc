@@ -6,7 +6,7 @@ const cols = [
   {
     title: "Learn",
     links: [
-      { href: "/courses", label: "Courses & workbooks" },
+      { href: "/courses", label: "Courses" },
       { href: "/pricing", label: "Plans & pricing" },
       { href: "/how-it-works", label: "How it works" },
       { href: "/sample-lesson", label: "Try a sample lesson" },
@@ -43,7 +43,7 @@ export function SiteFooter() {
           <div>
             <Logo mono="white" />
             <p className="mt-5 max-w-sm font-display text-2xl font-bold leading-snug">
-              Maths that clicks, at home. <span className="text-sun">One workbook or the whole year.</span>
+              Maths that clicks, at home. <span className="text-sun">One plan for the whole family.</span>
             </p>
             <p className="mt-4 text-sm text-white/65">
               {siteConfig.name} ({siteConfig.shortName}) online academy. {siteConfig.pilotLine}.
@@ -80,7 +80,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-3 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {siteConfig.parentBrand}. Prices shown are demo prices.
+            © {new Date().getFullYear()} {siteConfig.parentBrand}.
           </p>
           <p>
             Questions? <a href={`mailto:${siteConfig.supportEmail}`} className="text-white/80 underline underline-offset-4 hover:text-white">{siteConfig.supportEmail}</a>

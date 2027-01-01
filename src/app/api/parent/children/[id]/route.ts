@@ -5,7 +5,9 @@ import type { ChildDetailResponse } from "@/services/parent/children/children.ty
 import { Child } from "@/server/models/child.model";
 import { LoginActivity } from "@/server/models/login-activity.model";
 import { requireParent } from "@/server/lib/guards";
-import { handle, noContent, notFound, ok, readBody } from "@/server/lib/http";
+import { fieldConflict, handle, noContent, notFound, ok, readBody } from "@/server/lib/http";
+import { accessStateOf, currentSubscription } from "@/server/lib/billing";
+import { Subscription } from "@/server/models/subscription.model";
 import { toActivityDto, toChildDto } from "@/server/lib/mappers";
 import { revokeUserSessions } from "@/server/lib/sessions";
 
@@ -33,6 +35,14 @@ export const PATCH = handle(async (req: NextRequest, ctx: Ctx) => {
   const { parentId } = await requireParent();
   const id = await ownChildId(ctx, parentId);
   const input = await readBody(req, updateChildSchema);
+  // A child on the plan opens only their own year, so only our support team can change it
+  // (otherwise one Single plan could open every year). The yearly move-up does it automatically.
+  const before = await Child.findById(id).select("yearGroup").lean();
+  if (before && before.yearGroup !== input.yearGroup) {
+    const sub = await currentSubscription(parentId);
+    const onLivePlan = !!sub && accessStateOf(sub) !== "ended" && sub.childIds.some((c) => String(c) === id);
+    if (onLivePlan) throw fieldConflict("yearGroup", "This child is on your plan, so their year group can only be changed by our support team.");
+  }
   const child = await Child.findOneAndUpdate(
     { _id: id, parentId },
     { $set: { nickname: input.nickname, yearGroup: input.yearGroup, avatarId: input.avatarId } },
@@ -48,6 +58,8 @@ export const DELETE = handle(async (_req: NextRequest, ctx: Ctx) => {
   const id = await ownChildId(ctx, parentId);
   await Promise.all([
     Child.deleteOne({ _id: id, parentId }),
+    // Frees their place on the plan.
+    Subscription.updateMany({ parentId, childIds: id }, { $pull: { childIds: id } }),
     LoginActivity.deleteMany({ childId: id, parentId }),
     revokeUserSessions("child", id),
   ]);

@@ -1,10 +1,5 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { formatGBP } from "@/lib/utils";
-import { DemoTag } from "@/components/ui";
-import { liveProducts } from "@/lib/marketing/catalogue";
-import type { ProductType } from "@/types";
-import { ProductObject } from "../mockups";
 import { Reveal } from "../reveal";
 
 /** Section 2 — Before / after story, split full-width, joined by a drawn arrow. */
@@ -41,7 +36,7 @@ export function ProblemFix() {
             </p>
             <ul className="mt-8 space-y-4 text-[17px] text-white/90">
               <li className="border-l-2 border-sun pl-4">Founder-led lessons, available any evening, on any tablet.</li>
-              <li className="border-l-2 border-sun pl-4">Buy one workbook, a mock pack, a course, or a plan.</li>
+              <li className="border-l-2 border-sun pl-4">One plan for one child, or one price for the whole family.</li>
               <li className="border-l-2 border-sun pl-4">Weak topics get revision, chosen for you, automatically.</li>
             </ul>
           </div>
@@ -51,70 +46,9 @@ export function ProblemFix() {
   );
 }
 
-const SHELF: { type: ProductType; note: string }[] = [
-  { type: "workbook", note: "just one topic" },
-  { type: "mock_pack", note: "3 SATs mock papers" },
-  { type: "course", note: "one full course" },
-  { type: "bundle", note: "course + mocks + workbook" },
-  { type: "plan", note: "everything, monthly" },
-];
-
-/** Section 3 — "Buy only what you need": a horizontal shelf of illustrated objects with price tags. */
-export function Shelf() {
-  const pick = (t: ProductType) => liveProducts.find((p) => p.type === t && (t !== "plan" || p.interval === "month"))!;
-  return (
-    <section aria-labelledby="shelf-title" className="relative py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-end">
-          <h2 id="shelf-title" className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
-            Buy only what <span className="italic text-coral-text">you</span> need.
-          </h2>
-          <p className="max-w-xl text-lg text-slate">
-            Most learning sites sell one big subscription. We sell the parts too: a single workbook, a pack of mocks, or one course. Take a plan only
-            if you want everything.
-          </p>
-        </div>
-      </div>
-
-      <div className="relative mt-14">
-        {/* the shelf line */}
-        <div className="absolute inset-x-0 bottom-[5.4rem] h-[3px] bg-ink/80" aria-hidden />
-        <ul className="mx-auto flex max-w-7xl snap-x snap-mandatory gap-10 overflow-x-auto px-5 pb-6 sm:px-8 lg:justify-between lg:overflow-visible [scrollbar-width:thin]">
-          {SHELF.map((s, i) => {
-            const p = pick(s.type);
-            if (!p) return null;
-            return (
-              <Reveal as="li" key={s.type} delay={i * 0.06} className="group relative flex w-44 shrink-0 snap-start flex-col items-center">
-                <Link href={`/courses/${p.slug}`} className="flex flex-col items-center rounded-2xl outline-offset-8">
-                  <div className="flex h-36 items-end transition-transform duration-300 group-hover:-translate-y-2 group-hover:-rotate-2">
-                    <ProductObject type={s.type} />
-                  </div>
-                  {/* price tag */}
-                  <div className="relative mt-8 flex flex-col items-center text-center">
-                    <span
-                      className="relative rotate-[-3deg] rounded-sm bg-white px-3 py-1 font-display text-xl font-extrabold text-ink tabular shadow-[var(--shadow-lift)] before:absolute before:-left-1.5 before:top-1/2 before:size-2 before:-translate-y-1/2 before:rounded-full before:bg-ink"
-                    >
-                      {formatGBP(p.pricePence)}
-                      {p.accessType === "subscription" && <span className="text-sm font-semibold text-slate">/mo</span>}
-                    </span>
-                    <span className="mt-3 font-semibold text-ink group-hover:text-primary">{p.title}</span>
-                    <span className="font-display text-sm italic text-slate">{s.note}</span>
-                  </div>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </ul>
-        <p className="mx-auto mt-2 flex max-w-7xl items-center gap-2 px-5 text-sm text-slate sm:px-8">
-          <DemoTag>Demo prices</DemoTag> Prices include VAT and are placeholders until launch.
-        </p>
-      </div>
-    </section>
-  );
-}
 
 const STOPS = [
-  { n: "1", t: "Parent buys", d: "Pick one item or a plan. Pay securely. Assign it to a child in two taps." },
+  { n: "1", t: "Parent signs up", d: "Add your children, pick the Single or Family plan and start a free trial." },
   { n: "2", t: "Child learns", d: "Short videos with captions, printable workbooks and quizzes, on a tablet or laptop." },
   { n: "3", t: "Auto-marked", d: "Every answer is checked against a teacher-approved answer key in seconds." },
   { n: "4", t: "Parent sees results", d: "Scores by topic, what needs practice, and the revision we've set." },

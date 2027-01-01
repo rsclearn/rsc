@@ -8,6 +8,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as Icons from "lucide-react";
+import { BillingBanners } from "@/components/parent/billing-banners";
 import { Command } from "cmdk";
 import { Logo } from "@/components/brand";
 import { cn } from "@/lib/utils";
@@ -182,6 +183,7 @@ export function AppShell({ panel, children }: { panel: Panel; children: React.Re
           </div>
         </header>
         <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 pb-28 sm:px-6 lg:px-10 lg:pb-12">
+          {panel === "parent" && parent && <BillingBanners />}
           {children}
         </main>
         {panel === "parent" && <ParentBottomBar pathname={pathname} />}
@@ -192,7 +194,7 @@ export function AppShell({ panel, children }: { panel: Panel; children: React.Re
 }
 
 function ParentBottomBar({ pathname }: { pathname: string }) {
-  const tabs = parentNav.filter((i) => ["/parent", "/parent/children", "/parent/progress", "/parent/shop", "/parent/support"].includes(i.href));
+  const tabs = parentNav.filter((i) => ["/parent", "/parent/children", "/parent/progress", "/parent/plan", "/parent/support"].includes(i.href));
   return (
     <nav
       aria-label="Quick menu"
@@ -243,7 +245,7 @@ function CommandPalette({
       className="fixed left-1/2 top-[12vh] z-[60] w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-float)] ring-1 ring-line"
       overlayClassName="fixed inset-0 z-[55] bg-ink/30"
     >
-      <Command.Input placeholder="Jump to a page, child, product or question…" className="h-14 w-full border-b border-line px-5 text-base outline-none" />
+      <Command.Input placeholder="Jump to a page, child or question…" className="h-14 w-full border-b border-line px-5 text-base outline-none" />
       <Command.List className="max-h-[50vh] overflow-y-auto p-2">
         <Command.Empty className="p-6 text-center text-slate">Nothing found.</Command.Empty>
         <Command.Group heading="Pages" className="px-2 text-xs font-semibold text-slate [&_[cmdk-item]]:text-sm">
@@ -262,21 +264,6 @@ function CommandPalette({
             ))}
           </Command.Group>
         )}
-        {
-          <Command.Group heading="Products" className="px-2 text-xs font-semibold text-slate">
-            {db.products
-              .filter((p) => p.status === "live" || panel === "admin")
-              .map((p) => (
-                <Command.Item
-                  key={p.id}
-                  onSelect={() => go(panel === "admin" ? `/admin/products/${p.id}` : `/parent/shop?product=${p.id}`)}
-                  className="cursor-pointer rounded-lg px-3 py-2.5 text-sm text-ink data-[selected=true]:bg-primary-soft"
-                >
-                  {p.title}
-                </Command.Item>
-              ))}
-          </Command.Group>
-        }
         {panel === "admin" && (
           <Command.Group heading="Questions" className="px-2 text-xs font-semibold text-slate">
             {db.questions.slice(0, 60).map((q) => (

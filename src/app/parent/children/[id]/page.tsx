@@ -6,11 +6,9 @@ import { ArrowLeft, KeyRound, Lock, Pencil } from "lucide-react";
 import { Avatar } from "@/components/brand";
 import { Badge, Button, ErrorState, PageSkeleton, SectionTitle } from "@/components/ui";
 import { ChildFormDialog, PinDialog } from "@/components/parent/child-dialogs";
-import { accessLabel } from "@/components/parent/shared";
-import { useService } from "@/lib/hooks";
 import { useApiData } from "@/lib/use-api";
 import { useSessionStore } from "@/lib/auth/session-store";
-import { getChildAssignments } from "@/lib/services/parent";
+import { parentBillingService } from "@/services/parent/billing/billing.service";
 import { childrenService } from "@/services/parent/children/children.service";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
@@ -25,14 +23,15 @@ const OUTCOME: Record<string, string> = {
 export default function ChildDetailPage() {
   const { id } = useParams<{ id: string }>();
   const details = useApiData(() => childrenService.get(id), [id]);
-  const assignments = useService(() => getChildAssignments(id), [id]);
+  const billing = useApiData(parentBillingService.get);
   const loadFamily = useSessionStore((s) => s.loadFamily);
   const [edit, setEdit] = React.useState(false);
   const [pin, setPin] = React.useState(false);
-  if (details.loading || assignments.loading) return <PageSkeleton />;
+  if (details.loading) return <PageSkeleton />;
   if (details.error || !details.data) return <ErrorState error={details.error ?? "Not found"} onRetry={details.reload} />;
   const { child, activity } = details.data;
-  const assigned = assignments.data ?? [];
+  const sub = billing.data?.subscription && billing.data.subscription.access !== "ended" ? billing.data.subscription : null;
+  const onPlan = !!sub && sub.childIds.includes(child.id);
   const refresh = () => {
     details.reload();
     loadFamily(true).catch(() => undefined);
@@ -73,23 +72,21 @@ export default function ChildDetailPage() {
 
       <section className="mb-10">
         <SectionTitle>What {child.nickname} can use</SectionTitle>
-        {assigned.length === 0 ? (
-          <p className="py-3 text-slate">
-            Nothing assigned.{" "}
-            <Link href="/parent/children" className="font-semibold text-primary underline">
-              Assign a purchase
-            </Link>
+        {onPlan && sub ? (
+          <p className="flex flex-wrap items-center gap-3 py-3 text-ink">
+            <span className="font-semibold">Year {child.yearGroup} Maths and English</span>
+            <span className="text-slate">on your {sub.planName}</span>
+            <Badge tone={sub.access === "paused" ? "danger" : sub.access === "grace" ? "warning" : "success"}>
+              {sub.access === "paused" ? "Paused" : sub.access === "trial" ? "Free trial" : "Active"}
+            </Badge>
           </p>
         ) : (
-          <ul className="divide-y divide-line">
-            {assigned.map(({ entitlement, product, active }) => (
-              <li key={entitlement.id} className="flex flex-wrap items-center gap-3 py-3">
-                <span className="flex-1 font-semibold text-ink">{product?.title}</span>
-                <span className="text-sm text-slate">{product ? accessLabel(product) : ""}</span>
-                <Badge tone={active ? "success" : "neutral"}>{active ? "Active" : "Ended"}</Badge>
-              </li>
-            ))}
-          </ul>
+          <p className="py-3 text-slate">
+            {child.nickname} isn&apos;t on a plan yet.{" "}
+            <Link href="/parent/plan" className="font-semibold text-primary underline">
+              {sub ? "Add them to your plan" : "Choose a plan"}
+            </Link>
+          </p>
         )}
       </section>
 

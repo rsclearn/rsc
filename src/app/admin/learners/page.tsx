@@ -1,22 +1,22 @@
 "use client";
 import * as React from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
 import { toast } from "sonner";
 import { KeyRound } from "lucide-react";
-import { useService } from "@/lib/hooks";
-import { listLearners, unlockLearner } from "@/lib/services/admin";
 import { Badge, Button, ErrorState, PageHeader, PageSkeleton } from "@/components/ui";
 import { Avatar } from "@/components/brand";
 import { DataTable } from "@/components/admin/data-table";
-import { DL, Drawer, ReasonDialog } from "@/components/admin/common";
+import { ReasonDialog } from "@/components/admin/common";
+import { adminAccountsService } from "@/services/admin/accounts/accounts.service";
+import type { AdminLearnerDto as Row } from "@/services/admin/accounts/accounts.types";
+import { useApiData } from "@/lib/use-api";
+import { showFormError } from "@/lib/form-errors";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
-type Row = Awaited<ReturnType<typeof listLearners>>[number];
-
 export default function LearnersPage() {
-  const { data, error, loading, reload } = useService(listLearners);
-  const [sel, setSel] = React.useState<Row | null>(null);
+  const router = useRouter();
+  const { data, error, loading, reload } = useApiData(adminAccountsService.directory);
   const [unlock, setUnlock] = React.useState<Row | null>(null);
 
   const columns = React.useMemo<ColumnDef<Row, unknown>[]>(
@@ -39,21 +39,22 @@ export default function LearnersPage() {
         accessorFn: (r) => (r.locked ? "locked" : "ok"),
         cell: ({ row }) =>
           row.original.locked ? (
-            <Badge tone="warning">
-              <KeyRound className="size-3" aria-hidden /> Locked
-            </Badge>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.stopPropagation();
+                setUnlock(row.original);
+              }}
+            >
+              <KeyRound className="size-3.5" aria-hidden /> Unlock
+            </Button>
           ) : (
             <Badge tone="success">OK</Badge>
           ),
       },
-      {
-        id: "assigned",
-        header: "Assigned items",
-        accessorFn: (r) => r.assigned.length,
-        cell: ({ row }) => <span className="text-xs text-slate">{row.original.assigned.join(", ") || "Nothing assigned"}</span>,
-      },
-      { accessorKey: "attempts", header: "Attempts", cell: ({ row }) => <span className="tabular">{row.original.attempts}</span> },
-      { accessorKey: "lessonsDone", header: "Lessons done", cell: ({ row }) => <span className="tabular">{row.original.lessonsDone}</span> },
+      { id: "last", header: "Last login", accessorFn: (r) => r.lastLoginAt ?? "", cell: ({ row }) => (row.original.lastLoginAt ? formatDateTime(row.original.lastLoginAt) : "Never") },
+      { accessorKey: "createdAt", header: "Added", cell: ({ row }) => formatDate(row.original.createdAt) },
     ],
     [],
   );
@@ -66,84 +67,44 @@ export default function LearnersPage() {
       <PageHeader title="Learners" description="Children only have a nickname, year group and avatar. No surnames, schools, photos or emails are stored." />
       <DataTable<Row>
         label="learners"
-        data={data}
+        data={data.learners}
         columns={columns}
         getRowId={(r) => r.id}
         searchText={(r) => `${r.nickname} ${r.parentName}`}
         searchPlaceholder="Search by nickname or parent…"
-        onRowClick={setSel}
+        onRowClick={(r) => router.push(`/admin/parents/${r.parentId}`)}
+        initialSort={[{ id: "createdAt", desc: true }]}
         filters={[
-          { id: "year", label: "Year", options: [3, 4, 5, 6].map((y) => ({ value: String(y), label: `Year ${y}` })), value: (r) => String(r.yearGroup) },
+          { id: "year", label: "Year", options: [1, 2, 3, 4, 5, 6].map((y) => ({ value: String(y), label: `Year ${y}` })), value: (r) => String(r.yearGroup) },
           { id: "pin", label: "PIN", options: [{ value: "locked", label: "Locked" }, { value: "ok", label: "OK" }], value: (r) => (r.locked ? "locked" : "ok") },
         ]}
         mobileRow={(r) => (
-          <div className="flex w-full items-center gap-3">
-            <Avatar id={r.avatarId} size={36} />
-            <div className="min-w-0 flex-1">
-              <div className="font-semibold">{r.nickname}</div>
-              <div className="text-sm text-slate">
-                Year {r.yearGroup} · {r.parentName}
-              </div>
-            </div>
+          <div className="flex w-full items-center justify-between gap-3">
+            <span className="flex items-center gap-2.5">
+              <Avatar id={r.avatarId} size={32} />
+              <span>
+                <span className="block font-semibold">{r.nickname}</span>
+                <span className="text-sm text-slate">Year {r.yearGroup} · {r.parentName}</span>
+              </span>
+            </span>
             {r.locked && <Badge tone="warning">Locked</Badge>}
           </div>
         )}
       />
-      <Drawer
-        open={!!sel}
-        onOpenChange={(v) => !v && setSel(null)}
-        title={sel?.nickname}
-        description={sel ? `Year ${sel.yearGroup} · ${sel.parentName}` : undefined}
-        footer={
-          sel && (
-            <>
-              <Link href={`/admin/parents/${sel.parentId}`}>
-                <Button variant="ghost">Open parent</Button>
-              </Link>
-              {sel.locked && (
-                <Button onClick={() => setUnlock(sel)}>
-                  <KeyRound className="size-4" aria-hidden /> Unlock PIN
-                </Button>
-              )}
-            </>
-          )
-        }
-      >
-        {sel && (
-          <>
-            <div className="mb-5 flex items-center gap-3">
-              <Avatar id={sel.avatarId} size={64} />
-              <div>
-                <div className="font-display text-xl font-bold">{sel.nickname}</div>
-                {sel.goal && <div className="text-sm text-slate">{sel.goal}</div>}
-              </div>
-            </div>
-            <DL
-              items={[
-                ["PIN status", sel.locked ? "Locked after too many wrong PINs" : "OK"],
-                ["Last login", formatDateTime(sel.lastLoginAt)],
-                ["Profile created", formatDate(sel.createdAt)],
-                ["Quiz/mock attempts", String(sel.attempts)],
-                ["Lessons completed", String(sel.lessonsDone)],
-                ["Assigned items", sel.assigned.join(", ") || "Nothing assigned"],
-              ]}
-            />
-            <p className="mt-6 text-sm text-slate">Usually the parent resets a locked PIN from My Children. Staff can unlock with a reason when a family asks support for help.</p>
-          </>
-        )}
-      </Drawer>
       <ReasonDialog
         open={!!unlock}
         onOpenChange={(v) => !v && setUnlock(null)}
         title={`Unlock ${unlock?.nickname}'s profile?`}
-        description="Wrong-PIN count resets to zero. The PIN itself is not changed or shown."
-        confirmLabel="Unlock profile"
+        confirmLabel="Unlock"
         onConfirm={async (reason) => {
-          if (!unlock) return;
-          await unlockLearner(unlock.id, reason);
-          toast.success("Profile unlocked and logged");
-          setSel(null);
-          reload();
+          try {
+            await adminAccountsService.unlockLearner(unlock!.id, { reason });
+            toast.success("Profile unlocked");
+            reload();
+          } catch (e) {
+            showFormError(e);
+            throw e;
+          }
         }}
       />
     </>

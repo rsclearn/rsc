@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
-import { liveProducts } from "@/lib/marketing/catalogue";
+import { listPublicCourses } from "@/server/lib/public-courses";
 
-/** Public pages and live product pages only. Portals, auth, checkout and demo are excluded. */
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+/** Public pages and course pages only. Portals and sign-in pages are excluded. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url.replace(/\/$/, "");
   const now = new Date();
   const pages: { path: string; priority: number; freq: "weekly" | "monthly" | "yearly" }[] = [
@@ -18,8 +20,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/terms", priority: 0.2, freq: "yearly" },
     { path: "/privacy", priority: 0.3, freq: "yearly" },
   ];
+  const courses = await listPublicCourses();
   return [
     ...pages.map((p) => ({ url: `${base}${p.path}`, lastModified: now, changeFrequency: p.freq, priority: p.priority })),
-    ...liveProducts.map((p) => ({ url: `${base}/courses/${p.slug}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 })),
+    ...courses.map((c) => ({ url: `${base}/courses/${c.slug}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 })),
   ];
 }

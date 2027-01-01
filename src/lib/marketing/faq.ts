@@ -15,12 +15,16 @@ export const FAQ_GROUPS: FaqGroup[] = [
     title: "Buying and plans",
     items: [
       {
-        q: "Can I buy just one workbook instead of a subscription?",
-        a: "Yes. You can buy a single workbook, a SATs mock pack, one course or a bundle. Single items are yours to keep (lifetime access unless the product says otherwise). A plan is only needed if you want everything.",
+        q: "Which plan do I need?",
+        a: "Choose the Single plan for one child, or the Family plan for up to 4 children. Both include Maths and English, and each child learns the lessons for their own year group.",
       },
       {
         q: "How does pricing work for more than one child?",
-        a: "Each plan includes one child. You can add extra children at a discounted add-on price per child. Single items are assigned to one child each. (Prices shown are demo prices until launch.)",
+        a: "The Family plan is one price for the whole family, for up to 4 children. You never pay per child. Two children can be in the same year group.",
+      },
+      {
+        q: "Is there a free trial?",
+        a: "Yes. Both plans start with a free trial. Your first payment is taken when the trial ends, and if you cancel during the trial you are not charged.",
       },
       {
         q: "Can I cancel my plan?",
@@ -31,8 +35,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: "We email you straight away and keep access open for a 7-day grace period so you can update your card. If payment still fails after that, access is paused until it is sorted.",
       },
       {
-        q: "Are prices shown with VAT?",
-        a: "Yes. All prices are in pounds sterling and include VAT.",
+        q: "Are SATs mock papers and worksheets included?",
+        a: "Not in the plans. SATs mock papers and worksheets will be sold separately as one-off purchases.",
       },
     ],
   },

@@ -14,6 +14,19 @@ export default function LearnHomePage() {
   if (error || !data) return <KidError error={error ?? new Error("Not found")} onRetry={reload} />;
   const { continue: next, courses } = data;
 
+  // The family's plan doesn't cover this child (no plan, paused, ended, or not added to the plan).
+  if (!data.access.allowed) {
+    return (
+      <section aria-labelledby="locked-h" className="mx-auto flex max-w-xl flex-col items-center py-10 text-center">
+        <Mascot mood="think" className="w-40" />
+        <h1 id="locked-h" className="mt-4 text-4xl font-bold">
+          Hi {data.child.nickname}!
+        </h1>
+        <p className="mt-3 text-2xl text-slate">{data.access.message}</p>
+      </section>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-12">
       <h1 className="sr-only">My Learning</h1>

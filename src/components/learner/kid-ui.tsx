@@ -34,12 +34,17 @@ export function KidLoading({ label = "Loading" }: { label?: string }) {
 }
 
 export function KidError({ error, onRetry }: { error: Error; onRetry?: () => void }) {
-  const forbidden = (error as Error & { code?: string }).code === "forbidden" || (error as Error & { code?: string }).code === "not_found";
+  const code = (error as Error & { code?: string }).code;
+  // no_access: the family's plan doesn't cover this child; not_your_year: another year group's course.
+  const planLocked = code === "no_access" || code === "not_your_year";
+  const forbidden = code === "forbidden" || code === "not_found" || planLocked;
+  const title = code === "no_access" ? "Ask your grown-up" : forbidden ? "This one isn't for you" : "Oops! Something got stuck";
+  const body = planLocked ? error.message : forbidden ? "You can only open your own learning. Let's go back to yours!" : error.message;
   return (
     <div role="alert" className="flex flex-col items-center py-12 text-center">
       <Mascot mood="think" className="w-32" />
-      <h1 className="mt-3 text-3xl font-bold text-ink">{forbidden ? "This one isn't for you" : "Oops! Something got stuck"}</h1>
-      <p className="mt-2 max-w-md text-lg text-slate">{forbidden ? "You can only open your own learning. Let's go back to yours!" : error.message}</p>
+      <h1 className="mt-3 text-3xl font-bold text-ink">{title}</h1>
+      <p className="mt-2 max-w-md text-lg text-slate">{body}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         {onRetry && !forbidden && (
           <button onClick={onRetry} className="min-h-14 rounded-3xl bg-white px-8 text-xl font-bold text-primary shadow-[var(--shadow-lift)]">

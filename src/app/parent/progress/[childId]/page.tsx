@@ -8,7 +8,7 @@ import { Avatar, DrawnArrow } from "@/components/brand";
 import { Badge, EmptyState, ErrorState, Figure, FigureRow, PageSkeleton, Progress, SectionTitle, Skeleton, TopicStatus } from "@/components/ui";
 import { useService } from "@/lib/hooks";
 import { getChildProgress, type TopicScore } from "@/lib/services/progress";
-import { cn, formatDate, formatGBP } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 const TrendChart = dynamic(() => import("@/components/parent/trend-chart"), { ssr: false, loading: () => <Skeleton className="h-64 w-full" /> });
 
@@ -94,11 +94,9 @@ export default function ChildProgressPage() {
                         {!i.entitled && (
                           <span className="flex items-center gap-1 text-amber-text">
                             <Lock className="size-3.5" aria-hidden /> Not unlocked
-                            {i.unlockWith && (
-                              <Link href={`/checkout/${i.unlockWith.id}`} className="font-semibold text-primary underline">
-                                Unlock with {i.unlockWith.title} ({formatGBP(i.unlockWith.pricePence)})
-                              </Link>
-                            )}
+                            <Link href="/parent/plan" className="font-semibold text-primary underline">
+                              See plans
+                            </Link>
                           </span>
                         )}
                       </li>

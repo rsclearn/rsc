@@ -122,9 +122,30 @@ function ChildDetailsFields<T extends DetailsValues>({
 }
 
 /** A 4-digit PIN input that only accepts numbers. */
-function PinInput({ value, onChange, onBlur }: { value: string; onChange: (v: string) => void; onBlur: () => void }) {
+/**
+ * PIN box. It sits inside a react-hook-form Controller, so <Field> can't pass the id and aria
+ * attributes to it: they are given explicitly (the label and error must be linked for screen readers).
+ */
+function PinInput({
+  value,
+  onChange,
+  onBlur,
+  id,
+  invalid,
+  describedBy,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onBlur: () => void;
+  id: string;
+  invalid?: boolean;
+  describedBy?: string;
+}) {
   return (
     <Input
+      id={id}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
       inputMode="numeric"
       type="password"
       autoComplete="off"
@@ -179,10 +200,10 @@ function AddChildForm({ onClose, onSaved }: { onClose: () => void; onSaved: (chi
       <ChildDetailsFields register={register} control={control} errors={errors} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="pin" label="4-digit PIN" hint="Your child uses this to log in." error={errors.pin?.message}>
-          <Controller control={control} name="pin" render={({ field }) => <PinInput {...field} />} />
+          <Controller control={control} name="pin" render={({ field }) => <PinInput {...field} id="pin" invalid={!!errors.pin} describedBy={errors.pin ? "pin-error" : "pin-hint"} />} />
         </Field>
         <Field id="pinConfirm" label="Confirm PIN" error={errors.pinConfirm?.message}>
-          <Controller control={control} name="pinConfirm" render={({ field }) => <PinInput {...field} />} />
+          <Controller control={control} name="pinConfirm" render={({ field }) => <PinInput {...field} id="pinConfirm" invalid={!!errors.pinConfirm} describedBy={errors.pinConfirm ? "pinConfirm-error" : undefined} />} />
         </Field>
       </div>
       <FormActions onClose={onClose} busy={isSubmitting} label="Add child" />
@@ -271,7 +292,7 @@ function PinForm({ child, onClose, onSaved }: { child: ChildDto; onClose: () => 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
       <Field id="newpin" label="New PIN" error={errors.pin?.message}>
-        <Controller control={control} name="pin" render={({ field }) => <PinInput {...field} />} />
+        <Controller control={control} name="pin" render={({ field }) => <PinInput {...field} id="newpin" invalid={!!errors.pin} describedBy={errors.pin ? "newpin-error" : undefined} />} />
       </Field>
       <FormActions onClose={onClose} busy={isSubmitting} label={child.locked ? "Unlock with new PIN" : "Save PIN"} />
     </form>

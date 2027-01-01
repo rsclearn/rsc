@@ -5,7 +5,8 @@ import { Lesson } from "@/server/models/lesson.model";
 import { LessonProgress } from "@/server/models/lesson-progress.model";
 import { requireChild } from "@/server/lib/guards";
 import { handle, notFound, ok, readBody } from "@/server/lib/http";
-import { isWatched, toProgressDto, visibleLessonFilter } from "@/server/lib/learner";
+import { assertOwnYear, isWatched, requireLearning, toProgressDto, visibleLessonFilter } from "@/server/lib/learner";
+import { Course } from "@/server/models/course.model";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -19,8 +20,12 @@ export const POST = handle(async (req: NextRequest, ctx: Ctx) => {
   const { id } = await ctx.params;
   if (!isValidObjectId(id)) throw notFound("Lesson not found.");
   const body = await readBody(req, lessonProgressSchema);
+  const access = await requireLearning(childId);
   const lesson = await Lesson.findOne({ _id: id, ...visibleLessonFilter() }).select("courseId").lean();
   if (!lesson) throw notFound("Lesson not found.");
+  const course = await Course.findById(lesson.courseId).select("yearGroup").lean();
+  if (!course) throw notFound("Lesson not found.");
+  assertOwnYear(course.yearGroup, access.yearGroup);
 
   const existing = await LessonProgress.findOne({ childId, lessonId: lesson._id }).lean();
   const durationSec = Math.max(body.durationSec, existing?.durationSec ?? 0);
